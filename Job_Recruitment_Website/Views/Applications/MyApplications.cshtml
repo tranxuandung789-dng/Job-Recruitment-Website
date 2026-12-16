@@ -1,7 +1,8 @@
 ﻿@model IEnumerable<Job_Recruitment_Website.Models.APPLICATION>
 
 @{
-    ViewBag.Title = "Việc làm đã nộp";
+    ViewBag.Title = "Đơn ứng tuyển của tôi";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var apps = Model != null ? Model.ToList() : new List<Job_Recruitment_Website.Models.APPLICATION>();
@@ -11,94 +12,121 @@
     int acceptedCount = apps.Count(a => a.Status == "Accepted" || a.Status == "Approved");
 }
 
-<!-- TIÊU ĐỀ TRANG -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+@functions {
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "DJ";
+        string cleaned = name.Trim();
+        string[] prefixes = { "công ty tnhh", "công ty cổ phần", "công ty cp", "tổng công ty", "tập đoàn", "công ty" };
+        foreach (var p in prefixes)
+        {
+            if (cleaned.ToLower().StartsWith(p))
+            {
+                cleaned = cleaned.Substring(p.Length).Trim();
+                break;
+            }
+        }
+        var parts = cleaned.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+        {
+            return (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpper();
+        }
+        return cleaned.Length >= 2 ? cleaned.Substring(0, 2).ToUpper() : cleaned.ToUpper();
+    }
+
+    public string NormalizeLogo(string logoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(logoUrl)) return null;
+        if (logoUrl.IndexOf("via.placeholder.com", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+        if (logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            Uri uri;
+            if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri)) return uri.AbsolutePath;
+        }
+        return logoUrl;
+    }
+}
+
+<!-- PAGE HEADER -->
+<div class="dj-page-header">
     <div>
-        <h2 class="fw-bold text-dark mb-1">Danh sách công việc đã ứng tuyển</h2>
-        <p class="text-muted small mb-0">Theo dõi trạng thái hồ sơ (Applied → Review → Interview → Accepted / Rejected) tại D-JOBS</p>
+        <h1 class="dj-page-title">Đơn ứng tuyển của tôi</h1>
+        <p class="dj-page-subtitle">Theo dõi tiến trình xét duyệt hồ sơ (Applied → Review → Interview → Accepted / Rejected)</p>
     </div>
-    <a href="@Url.Action("Index", "Jobs")" class="btn btn-primary-custom px-3 py-2 d-inline-flex align-items-center gap-2 small">
+    <a href="@Url.Action("Index", "Jobs")" class="btn-dj btn-dj-primary btn-dj-sm">
         <i class="bi bi-search"></i>
         <span>Tìm thêm việc làm</span>
     </a>
 </div>
 
-<!-- THÔNG BÁO -->
+<!-- ALERTS -->
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success rounded-3 py-2 small fw-semibold mb-3">
-        ✔ @TempData["Success"]
+    <div class="dj-alert dj-alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>@TempData["Success"]</span>
     </div>
 }
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger rounded-3 py-2 small fw-semibold mb-3">
-        ⚠ @TempData["Error"]
+    <div class="dj-alert dj-alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
     </div>
 }
 
-<!-- 4 THẺ THỐNG KÊ NHANH -->
-<div class="myapp-stats-grid">
-    <div class="myapp-stat-card">
-        <div class="myapp-stat-icon stat-total">
-            <i class="bi bi-send-check-fill"></i>
+<!-- 4 MONOCHROME KPI TILES -->
+<div class="dj-kpi-grid">
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Tổng đơn đã nộp</span>
+            <i class="bi bi-send" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myapp-stat-number">@totalCount</div>
-            <div class="myapp-stat-label">Tổng đơn đã nộp</div>
-        </div>
+        <div class="dj-kpi-value">@totalCount</div>
     </div>
 
-    <div class="myapp-stat-card">
-        <div class="myapp-stat-icon stat-review">
-            <i class="bi bi-hourglass-split"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Applied / Review</span>
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myapp-stat-number">@reviewCount</div>
-            <div class="myapp-stat-label">Applied / Review</div>
-        </div>
+        <div class="dj-kpi-value">@reviewCount</div>
     </div>
 
-    <div class="myapp-stat-card">
-        <div class="myapp-stat-icon stat-interview">
-            <i class="bi bi-calendar2-check-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Phỏng vấn</span>
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myapp-stat-number">@interviewCount</div>
-            <div class="myapp-stat-label">Interview (Phỏng vấn)</div>
-        </div>
+        <div class="dj-kpi-value">@interviewCount</div>
     </div>
 
-    <div class="myapp-stat-card">
-        <div class="myapp-stat-icon stat-accepted">
-            <i class="bi bi-patch-check-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Đã nhận</span>
+            <i class="bi bi-patch-check" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myapp-stat-number">@acceptedCount</div>
-            <div class="myapp-stat-label">Accepted (Đã nhận)</div>
-        </div>
+        <div class="dj-kpi-value">@acceptedCount</div>
     </div>
 </div>
 
-<!-- BẢNG DANH SÁCH ĐƠN ỨNG TUYỂN -->
-<div class="myapp-card mb-4">
+<!-- APPLICATIONS TABLE -->
+<div class="dj-table-card">
     @if (!apps.Any())
     {
-        <div class="myapp-empty">
-            <div class="myapp-empty-icon">
-                <i class="bi bi-inbox-fill"></i>
-            </div>
-            <h5 class="fw-bold text-dark mb-1">Bạn chưa nộp hồ sơ vào công việc nào</h5>
-            <p class="text-muted small mb-3">Hãy khám phá hàng trăm cơ hội nghề nghiệp hấp dẫn đang chờ đón bạn tại D-JOBS.</p>
-            <a href="@Url.Action("Index", "Jobs")" class="btn btn-primary-custom px-4 py-2">
-                Khám phá việc làm ngay
+        <div class="dj-empty">
+            <div class="dj-empty-icon"><i class="bi bi-inbox"></i></div>
+            <h2 class="dj-empty-title">Bạn chưa nộp hồ sơ vào công việc nào</h2>
+            <p class="dj-empty-desc">Khám phá các cơ hội nghề nghiệp đang mở tuyển và gửi CV của bạn ngay hôm nay.</p>
+            <a href="@Url.Action("Index", "Jobs")" class="btn-dj btn-dj-primary btn-dj-sm">
+                Khám phá việc làm
             </a>
         </div>
     }
     else
     {
         <div class="table-responsive">
-            <table class="myapp-table">
+            <table class="dj-table">
                 <thead>
                     <tr>
                         <th>Vị trí công việc</th>
@@ -112,59 +140,64 @@
                     @foreach (var item in apps)
                     {
                         string compName = (item.JOB != null && item.JOB.COMPANy != null) ? item.JOB.COMPANy.CompanyName : "Đang cập nhật";
-                        string compLogo = (item.JOB != null && item.JOB.COMPANy != null) ? item.JOB.COMPANy.Logo_Url : null;
+                        string compLogo = (item.JOB != null && item.JOB.COMPANy != null) ? NormalizeLogo(item.JOB.COMPANy.Logo_Url) : null;
+                        string initials = GetInitials(compName);
 
                         <tr>
                             <td>
                                 @if (item.JOB != null)
                                 {
-                                    <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })" class="myapp-job-title">
+                                    <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })"
+                                       class="fw-semibold d-block" style="color: var(--text-primary);">
                                         @item.JOB.Title
                                     </a>
-                                    <div class="myapp-job-sub">
+                                    <div class="small mt-1" style="color: var(--text-muted);">
                                         @if (!string.IsNullOrEmpty(item.JOB.Location))
                                         {
-                                            <span><i class="bi bi-geo-alt text-orange"></i> @item.JOB.Location</span>
+                                            <span>@item.JOB.Location</span>
                                         }
                                         @if (!string.IsNullOrEmpty(item.JOB.SalaryRange))
                                         {
-                                            <span class="fw-semibold" style="color: #059669;">• @item.JOB.SalaryRange</span>
+                                            <span class="dj-tabular"> • @item.JOB.SalaryRange</span>
                                         }
                                     </div>
                                 }
                             </td>
 
                             <td>
-                                <div class="myapp-company-box">
-                                    @if (!string.IsNullOrEmpty(compLogo))
-                                    {
-                                        <img src="@compLogo" alt="@compName" class="myapp-company-logo" />
-                                    }
-                                    else
-                                    {
-                                        <div class="myapp-company-fallback">
-                                            <i class="bi bi-building"></i>
-                                        </div>
-                                    }
-                                    <span class="myapp-company-name">@compName</span>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="dj-logo-frame" style="width: 34px; height: 34px;">
+                                        @if (!string.IsNullOrEmpty(compLogo))
+                                        {
+                                            <img src="@compLogo" alt="@compName"
+                                                 onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                            <span class="dj-monogram" style="display:none; font-size: 11px;">@initials</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="dj-monogram" style="font-size: 11px;">@initials</span>
+                                        }
+                                    </div>
+                                    <span class="fw-medium" style="color: var(--text-secondary);">@compName</span>
                                 </div>
                             </td>
 
-                            <td class="myapp-date">
-                                <i class="bi bi-calendar3 me-1 text-muted"></i>@item.AppliedDate.ToString("dd/MM/yyyy")
+                            <td class="dj-tabular text-nowrap" style="color: var(--text-muted);">
+                                @item.AppliedDate.ToString("dd/MM/yyyy")
                             </td>
 
                             <td class="text-center">
                                 @if (item.CANDIDATEPROFILE != null && !string.IsNullOrEmpty(item.CANDIDATEPROFILE.CV_Url) && item.CANDIDATEPROFILE.CV_Url != "Đang cập nhật")
                                 {
-                                    <a href="@Url.Action("ViewCv", "Applications", new { id = item.ApplicationId })" target="_blank" class="btn-view-cv-soft">
-                                        <i class="bi bi-file-earmark-pdf-fill"></i>
+                                    <a href="@Url.Action("ViewCv", "Applications", new { id = item.ApplicationId })"
+                                       target="_blank" class="btn-dj btn-dj-secondary btn-dj-xs">
+                                        <i class="bi bi-file-earmark-pdf"></i>
                                         <span>Xem CV</span>
                                     </a>
                                 }
                                 else
                                 {
-                                    <span class="text-muted small">Chưa có CV</span>
+                                    <span class="small" style="color: var(--text-muted);">Chưa có CV</span>
                                 }
                             </td>
 
@@ -173,33 +206,33 @@
                                 {
                                     case "Pending":
                                     case "Submitted":
-                                        <span class="myapp-badge badge-status-pending">
-                                            <i class="bi bi-clock"></i> Applied • Đã nộp
+                                        <span class="dj-badge dj-badge-warning">
+                                            <span class="dj-badge-dot"></span>Applied • Đã nộp
                                         </span>
                                         break;
                                     case "Reviewed":
-                                        <span class="myapp-badge badge-status-reviewed">
-                                            <i class="bi bi-eye-fill"></i> Review • Đang xét
+                                        <span class="dj-badge dj-badge-info">
+                                            <span class="dj-badge-dot"></span>Review • Đang xét
                                         </span>
                                         break;
                                     case "Interview":
-                                        <span class="myapp-badge badge-status-interview">
-                                            <i class="bi bi-calendar-event-fill"></i> Interview • Phỏng vấn
+                                        <span class="dj-badge dj-badge-info">
+                                            <span class="dj-badge-dot"></span>Interview • Phỏng vấn
                                         </span>
                                         break;
                                     case "Accepted":
                                     case "Approved":
-                                        <span class="myapp-badge badge-status-accepted">
-                                            <i class="bi bi-check-circle-fill"></i> Accepted • Đã nhận
+                                        <span class="dj-badge dj-badge-success">
+                                            <span class="dj-badge-dot"></span>Accepted • Đã nhận
                                         </span>
                                         break;
                                     case "Rejected":
-                                        <span class="myapp-badge badge-status-rejected">
-                                            <i class="bi bi-x-circle-fill"></i> Rejected • Từ chối
+                                        <span class="dj-badge dj-badge-danger">
+                                            <span class="dj-badge-dot"></span>Rejected • Từ chối
                                         </span>
                                         break;
                                     default:
-                                        <span class="myapp-badge badge-status-pending">@item.Status</span>
+                                        <span class="dj-badge dj-badge-neutral">@item.Status</span>
                                         break;
                                 }
                             </td>

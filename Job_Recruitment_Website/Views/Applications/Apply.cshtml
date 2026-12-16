@@ -1,124 +1,158 @@
 ﻿@{
     ViewBag.Title = "Nộp hồ sơ ứng tuyển";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var job = ViewBag.Job as Job_Recruitment_Website.Models.JOB;
     string compName = (job != null && job.COMPANy != null) ? job.COMPANy.CompanyName : "Đang cập nhật";
     string compLogo = (job != null && job.COMPANy != null) ? job.COMPANy.Logo_Url : null;
+    if (!string.IsNullOrWhiteSpace(compLogo) && compLogo.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
+    {
+        Uri uri;
+        if (Uri.TryCreate(compLogo, UriKind.Absolute, out uri))
+        {
+            compLogo = uri.AbsolutePath;
+        }
+    }
+    bool hasRealLogo = !string.IsNullOrWhiteSpace(compLogo) && compLogo.IndexOf("via.placeholder.com", StringComparison.OrdinalIgnoreCase) < 0;
     bool hasCvError = ViewData.ModelState["cvFile"] != null && ViewData.ModelState["cvFile"].Errors.Count > 0;
     string savedCoverLetter = Request.Form["coverLetter"] ?? "";
 }
 
-<div class="apply-card mb-4">
-    <!-- HEADER TÓM TẮT VỊ TRÍ ỨNG TUYỂN -->
-    <div class="apply-job-header">
-        @if (!string.IsNullOrEmpty(compLogo))
+@functions {
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "DJ";
+        string cleaned = name.Trim();
+        string[] prefixes = { "công ty tnhh", "công ty cổ phần", "công ty cp", "tổng công ty", "tập đoàn", "công ty" };
+        foreach (var p in prefixes)
         {
-            <img src="@compLogo" alt="@compName" class="apply-company-logo" />
+            if (cleaned.ToLower().StartsWith(p))
+            {
+                cleaned = cleaned.Substring(p.Length).Trim();
+                break;
+            }
         }
-        else
+        var parts = cleaned.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
         {
-            <div class="apply-company-fallback">
-                <i class="bi bi-building"></i>
-            </div>
+            return (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpper();
         }
+        return cleaned.Length >= 2 ? cleaned.Substring(0, 2).ToUpper() : cleaned.ToUpper();
+    }
+}
 
-        <div class="flex-grow-1">
-            <span class="apply-badge-top">
-                <i class="bi bi-send-check-fill"></i> Nộp hồ sơ ứng tuyển
-            </span>
-            <h2 class="apply-job-title">@job.Title</h2>
-            <div class="apply-company-name">
-                <i class="bi bi-building-check text-orange me-1"></i>@compName
-            </div>
+<div class="dj-page-narrow">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("Index", "Jobs")">Việc làm</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })">Chi tiết</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">Ứng tuyển</span>
+    </nav>
 
-            <div class="apply-meta-pills">
-                <span class="apply-meta-pill pill-salary">
-                    <i class="bi bi-cash-stack"></i>
-                    @(string.IsNullOrEmpty(job.SalaryRange) ? "Thỏa thuận" : job.SalaryRange)
-                </span>
-                @if (!string.IsNullOrEmpty(job.Location))
-                {
-                    <span class="apply-meta-pill">
-                        <i class="bi bi-geo-alt-fill text-orange"></i> @job.Location
-                    </span>
-                }
-                <span class="apply-meta-pill">
-                    <i class="bi bi-calendar-event text-orange"></i> Hạn nộp: @job.Deadline.ToString("dd/MM/yyyy")
-                </span>
+    <div class="dj-card">
+        <!-- JOB SUMMARY HEADER -->
+        <div class="dj-card-header align-items-start">
+            <div class="d-flex align-items-start gap-3 min-w-0">
+                <div class="dj-logo-frame dj-logo-frame-lg">
+                    @if (hasRealLogo)
+                    {
+                        <img src="@compLogo" alt="@compName"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="dj-monogram" style="display:none;">@GetInitials(compName)</span>
+                    }
+                    else
+                    {
+                        <span class="dj-monogram">@GetInitials(compName)</span>
+                    }
+                </div>
+                <div class="min-w-0">
+                    <span class="dj-badge dj-badge-neutral mb-1">Nộp hồ sơ ứng tuyển</span>
+                    <h1 class="dj-page-title mb-1" style="font-size: 20px;">@job.Title</h1>
+                    <div class="small mb-2" style="color: var(--text-secondary); font-weight: 500;">@compName</div>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        <span class="dj-badge dj-badge-neutral dj-tabular">
+                            @(string.IsNullOrEmpty(job.SalaryRange) ? "Thỏa thuận" : job.SalaryRange)
+                        </span>
+                        @if (!string.IsNullOrEmpty(job.Location))
+                        {
+                            <span class="dj-badge dj-badge-neutral">@job.Location</span>
+                        }
+                        <span class="dj-badge dj-badge-neutral dj-tabular">Hạn nộp: @job.Deadline.ToString("dd/MM/yyyy")</span>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
-
-    <!-- FORM ĐÍNH KÈM CV & COVER LETTER -->
-    <div class="apply-body">
-        @if (!ViewData.ModelState.IsValid)
-        {
-            <div class="alert alert-danger rounded-3 py-2 small fw-semibold mb-4">
-                ⚠ @Html.ValidationMessage("cvFile")
-                @Html.ValidationSummary(true)
-            </div>
-        }
 
         @using (Html.BeginForm("Apply", "Applications", new { jobId = job.JobId }, FormMethod.Post, new { enctype = "multipart/form-data", id = "applyJobForm", novalidate = "novalidate" }))
         {
             @Html.AntiForgeryToken()
 
-            <!-- 1. UPLOAD FILE CV PDF -->
-            <div class="mb-4">
-                <label class="job-label" for="cvFile">
-                    <i class="bi bi-file-earmark-pdf-fill"></i>
-                    <span>Hồ sơ CV đính kèm <span class="text-danger">*</span></span>
-                </label>
-
-                <input type="file" id="cvFile" name="cvFile" class="d-none" accept=".pdf" />
-
-                <label for="cvFile" id="cvDropZone" class="apply-upload-zone @(hasCvError ? "is-invalid" : "")">
-                    <div class="apply-upload-icon" id="cvUploadIcon">
-                        <i class="bi bi-cloud-arrow-up-fill"></i>
+            <div class="dj-card-body">
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="dj-alert dj-alert-danger" role="alert">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <div>
+                            @Html.ValidationMessage("cvFile")
+                            @Html.ValidationSummary(true)
+                        </div>
                     </div>
-                    <div class="fw-bold text-dark" id="cvFileName" style="font-size: 15px;">
-                        Nhấn vào đây hoặc kéo thả file CV để tải lên
-                    </div>
-                    <div class="text-muted small mt-1" id="cvFileSub">
-                        Chỉ chấp nhận định dạng <strong>.PDF</strong> chuẩn, dung lượng tối đa <strong>5MB</strong>
-                    </div>
-                    <span class="apply-upload-btn-fake" id="cvChooseBtnText">
-                        <i class="bi bi-folder2-open"></i> Chọn tệp từ máy tính
-                    </span>
-                </label>
+                }
 
-                <div id="cvClientError" class="text-danger small fw-semibold mt-2 @(hasCvError ? "" : "d-none")">
-                    @if (hasCvError)
-                    {
-                        @Html.ValidationMessage("cvFile")
-                    }
-                    else
-                    {
-                        @:Vui lòng đính kèm file CV định dạng PDF của bạn.
-                    }
+                <!-- 1. CV PDF UPLOAD -->
+                <div class="mb-4">
+                    <label class="dj-label" for="cvFile">
+                        Hồ sơ CV đính kèm <span class="dj-required">*</span>
+                    </label>
+
+                    <input type="file" id="cvFile" name="cvFile" class="d-none" accept=".pdf" />
+
+                    <label for="cvFile" id="cvDropZone" class="dj-dropzone @(hasCvError ? "is-invalid" : "")">
+                        <div class="dj-dropzone-icon" id="cvUploadIcon">
+                            <i class="bi bi-cloud-arrow-up"></i>
+                        </div>
+                        <div class="fw-semibold" id="cvFileName" style="font-size: 14.5px; color: var(--text-primary);">
+                            Nhấn vào đây hoặc kéo thả tệp CV để tải lên
+                        </div>
+                        <div class="small mt-1" id="cvFileSub" style="color: var(--text-muted);">
+                            Chỉ chấp nhận định dạng <strong>.PDF</strong> chuẩn, dung lượng tối đa <strong>5MB</strong>
+                        </div>
+                        <span class="btn-dj btn-dj-secondary btn-dj-xs mt-3" id="cvChooseBtnText">
+                            <i class="bi bi-folder2-open"></i> Chọn tệp từ máy tính
+                        </span>
+                    </label>
+
+                    <div id="cvClientError" class="text-danger small fw-medium mt-2 @(hasCvError ? "" : "d-none")">
+                        @if (hasCvError)
+                        {
+                            @Html.ValidationMessage("cvFile")
+                        }
+                        else
+                        {
+                            @:Vui lòng đính kèm file CV định dạng PDF của bạn.
+                        }
+                    </div>
+                </div>
+
+                <!-- 2. COVER LETTER -->
+                <div>
+                    <label class="dj-label" for="coverLetter">
+                        Thư giới thiệu ngắn <span class="fw-normal" style="color: var(--text-muted);">(Không bắt buộc)</span>
+                    </label>
+                    <textarea id="coverLetter" name="coverLetter" class="form-control dj-input" rows="5"
+                              placeholder="Giới thiệu ngắn gọn về kinh nghiệm, thế mạnh của bản thân và lý do bạn phù hợp với vị trí này...">@savedCoverLetter</textarea>
                 </div>
             </div>
 
-            <!-- 2. THƯ GIỚI THIỆU -->
-            <div class="mb-2">
-                <label class="job-label" for="coverLetter">
-                    <i class="bi bi-chat-square-quote-fill"></i>
-                    <span>Thư giới thiệu ngắn (Cover Letter) <span class="text-muted fw-normal small">(Không bắt buộc)</span></span>
-                </label>
-                <textarea id="coverLetter" name="coverLetter" class="form-control job-input" rows="5"
-                          placeholder="Giới thiệu ngắn gọn về kinh nghiệm, thế mạnh của bản thân và lý do bạn phù hợp với vị trí này...">@savedCoverLetter</textarea>
-            </div>
-
-            <!-- THANH NÚT BẤM -->
-            <div class="apply-footer">
-                <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
+            <div class="dj-card-footer">
+                <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })" class="btn-dj btn-dj-secondary">
                     <i class="bi bi-arrow-left"></i>
                     <span>Quay lại việc làm</span>
                 </a>
-
-                <button type="submit" class="btn-apply-detail">
-                    <i class="bi bi-send-fill"></i>
+                <button type="submit" class="btn-dj btn-dj-primary">
+                    <i class="bi bi-send"></i>
                     <span>Gửi hồ sơ ứng tuyển</span>
                 </button>
             </div>
@@ -148,21 +182,20 @@
 
             function resetZoneDisplay() {
                 dropZone.classList.remove('has-file');
-                iconBox.innerHTML = '<i class="bi bi-cloud-arrow-up-fill"></i>';
-                nameText.textContent = 'Nhấn vào đây hoặc kéo thả file CV để tải lên';
+                iconBox.innerHTML = '<i class="bi bi-cloud-arrow-up"></i>';
+                nameText.textContent = 'Nhấn vào đây hoặc kéo thả tệp CV để tải lên';
                 subText.innerHTML = 'Chỉ chấp nhận định dạng <strong>.PDF</strong> chuẩn, dung lượng tối đa <strong>5MB</strong>';
                 btnText.innerHTML = '<i class="bi bi-folder2-open"></i> Chọn tệp từ máy tính';
             }
 
             function updateSelectedFile() {
-                // Đợi sự kiện kiểm tra đuôi file trong recruitment.js chạy xong trước
                 setTimeout(function () {
                     var file = cvInput.files && cvInput.files[0];
                     if (file) {
                         dropZone.classList.remove('is-invalid');
                         dropZone.classList.add('has-file');
                         errBox.classList.add('d-none');
-                        iconBox.innerHTML = '<i class="bi bi-file-earmark-check-fill"></i>';
+                        iconBox.innerHTML = '<i class="bi bi-file-earmark-check"></i>';
                         nameText.textContent = file.name;
                         subText.textContent = 'Dung lượng: ' + formatSize(file.size) + ' • Đã sẵn sàng gửi hồ sơ';
                         btnText.innerHTML = '<i class="bi bi-arrow-repeat"></i> Đổi tệp PDF khác';
@@ -174,7 +207,6 @@
 
             cvInput.addEventListener('change', updateSelectedFile);
 
-            // Hỗ trợ kéo thả file trực tiếp vào khung
             ['dragenter', 'dragover'].forEach(function (ev) {
                 dropZone.addEventListener(ev, function (e) {
                     e.preventDefault();

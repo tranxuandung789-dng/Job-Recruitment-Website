@@ -2,7 +2,8 @@
 @using Job_Recruitment_Website.Models
 
 @{
-    ViewBag.Title = "Thông tin công ty";
+    ViewBag.Title = "Công ty của tôi";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     int totalJobs = 0;
@@ -26,10 +27,13 @@
     }
 
     string logoUrl = Model != null ? Model.Logo_Url : null;
-    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost"))
+    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
     {
-        Uri uri = new Uri(logoUrl);
-        logoUrl = uri.AbsolutePath;
+        Uri uri;
+        if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri))
+        {
+            logoUrl = uri.AbsolutePath;
+        }
     }
 
     bool hasRealLogo = !string.IsNullOrWhiteSpace(logoUrl)
@@ -38,6 +42,7 @@
     string cleanDesc = (Model != null && !string.IsNullOrWhiteSpace(Model.Description))
         ? Model.Description.Trim()
         : "Chưa có mô tả chi tiết cho công ty này.";
+    string initials = GetCompanyInitials(Model.CompanyName);
 }
 
 @functions {
@@ -63,158 +68,137 @@
     }
 }
 
-<!-- TIÊU ĐỀ TRANG -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <div>
-        <h2 class="fw-bold text-dark mb-1">Công ty của tôi</h2>
-        <p class="text-muted small mb-0">Thông tin hồ sơ doanh nghiệp đang hiển thị với các ứng viên trên D-JOBS</p>
+<div class="dj-page-narrow">
+    <!-- PAGE HEADER -->
+    <div class="dj-page-header">
+        <div>
+            <h1 class="dj-page-title">Công ty của tôi</h1>
+            <p class="dj-page-subtitle">Hồ sơ doanh nghiệp đang hiển thị công khai với ứng viên trên D-JOBS</p>
+        </div>
+        <a href="@Url.Action("Details", "Companies", new { id = Model.CompanyId })" class="btn-dj btn-dj-secondary btn-dj-sm">
+            <i class="bi bi-box-arrow-up-right"></i>
+            <span>Xem trang công khai</span>
+        </a>
     </div>
-    <a href="@Url.Action("Details", "Companies", new { id = Model.CompanyId })" class="btn-profile-nav">
-        <i class="bi bi-box-arrow-up-right text-orange"></i>
-        <span>Xem trang công khai</span>
-    </a>
-</div>
 
-<!-- THÔNG BÁO -->
-@if (TempData["Success"] != null)
-{
-    <div class="alert alert-success alert-dismissible fade show rounded-3 py-2 small fw-semibold mb-3" role="alert">
-        ✔ @TempData["Success"]
-    </div>
-}
-@if (TempData["Error"] != null)
-{
-    <div class="alert alert-danger alert-dismissible fade show rounded-3 py-2 small fw-semibold mb-3" role="alert">
-        ⚠ @TempData["Error"]
-    </div>
-}
+    <!-- ALERTS -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="dj-alert dj-alert-success" role="status">
+            <i class="bi bi-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="dj-alert dj-alert-danger" role="alert">
+            <i class="bi bi-exclamation-circle"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
 
-<div class="mycomp-card mb-4">
-    <!-- HEADER DOANH NGHIỆP -->
-    <div class="mycomp-hero">
-        <div class="mycomp-brand-left">
-            <div class="mycomp-logo-box">
-                @if (hasRealLogo)
-                {
-                    <img src="@logoUrl" alt="@Model.CompanyName"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                    <div class="mycomp-monogram" style="display:none;">@GetCompanyInitials(Model.CompanyName)</div>
-                }
-                else
-                {
-                    <div class="mycomp-monogram">@GetCompanyInitials(Model.CompanyName)</div>
-                }
+    <!-- 3 MONOCHROME KPI TILES -->
+    <div class="dj-kpi-grid-3">
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Tổng tin đã đăng</span>
+                <i class="bi bi-briefcase" aria-hidden="true"></i>
             </div>
+            <div class="dj-kpi-value">@totalJobs</div>
+        </div>
 
-            <div>
-                <span class="mycomp-verified-tag">
-                    <i class="bi bi-patch-check-fill"></i> Đối tác tuyển dụng chính thức
-                </span>
-                <h3 class="mycomp-title">@Model.CompanyName</h3>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Tin đang mở tuyển</span>
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
             </div>
+            <div class="dj-kpi-value">@openJobs</div>
+        </div>
+
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Hồ sơ ứng tuyển</span>
+                <i class="bi bi-people" aria-hidden="true"></i>
+            </div>
+            <div class="dj-kpi-value">@totalApps</div>
         </div>
     </div>
 
-    <!-- NỘI DUNG HỒ SƠ CÔNG TY -->
-    <div class="mycomp-body">
-        <!-- 3 CHỈ SỐ TUYỂN DỤNG CỦA CÔNG TY -->
-        <div class="mycomp-stats-row">
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-jobs">
-                    <i class="bi bi-briefcase-fill"></i>
+    <!-- MAIN COMPANY CARD -->
+    <div class="dj-card">
+        <div class="dj-card-header">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                <div class="dj-logo-frame dj-logo-frame-xl">
+                    @if (hasRealLogo)
+                    {
+                        <img src="@logoUrl" alt="@Model.CompanyName"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="dj-monogram" style="display:none; font-size: 18px;">@initials</span>
+                    }
+                    else
+                    {
+                        <span class="dj-monogram" style="font-size: 18px;">@initials</span>
+                    }
                 </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@totalJobs</div>
-                    <div class="text-muted small fw-semibold">Tổng tin đã đăng</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-open">
-                    <i class="bi bi-broadcast"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@openJobs</div>
-                    <div class="text-muted small fw-semibold">Tin đang mở tuyển</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-apps">
-                    <i class="bi bi-people-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@totalApps</div>
-                    <div class="text-muted small fw-semibold">Hồ sơ ứng tuyển</div>
+                <div class="min-w-0">
+                    <span class="dj-badge dj-badge-neutral mb-1">Đối tác tuyển dụng chính thức</span>
+                    <h2 class="fw-semibold mb-0" style="font-size: 19px; color: var(--text-primary);">@Model.CompanyName</h2>
                 </div>
             </div>
         </div>
 
-        <!-- ĐỊA CHỈ & WEBSITE -->
-        <div class="mycomp-info-grid">
-            <div class="mycomp-info-tile">
-                <i class="bi bi-geo-alt-fill"></i>
-                <div>
-                    <div class="text-muted small fw-semibold mb-1">Địa chỉ trụ sở</div>
-                    <div class="fw-bold text-dark" style="font-size: 14px; line-height: 1.45;">
+        <div class="dj-card-body">
+            <div class="dj-info-grid-2">
+                <div class="dj-info-tile">
+                    <div class="dj-info-tile-label">Địa chỉ trụ sở</div>
+                    <div class="dj-info-tile-value">
                         @(string.IsNullOrWhiteSpace(Model.Address) ? "Đang cập nhật địa chỉ" : Model.Address)
                     </div>
                 </div>
-            </div>
 
-            <div class="mycomp-info-tile">
-                <i class="bi bi-globe2"></i>
-                <div>
-                    <div class="text-muted small fw-semibold mb-1">Website chính thức</div>
+                <div class="dj-info-tile">
+                    <div class="dj-info-tile-label">Website chính thức</div>
                     @if (!string.IsNullOrWhiteSpace(Model.Website))
                     {
-                        <a href="@Model.Website" target="_blank" class="fw-bold text-orange" style="font-size: 14px; word-break: break-all;">
-                            @Model.Website <i class="bi bi-box-arrow-up-right small ms-1"></i>
+                        <a href="@Model.Website" target="_blank" rel="noopener noreferrer" class="dj-link-accent dj-url-wrap small">
+                            @Model.Website <i class="bi bi-box-arrow-up-right ms-1"></i>
                         </a>
                     }
                     else
                     {
-                        <div class="text-muted fw-semibold" style="font-size: 14px;">Chưa cập nhật website</div>
+                        <div class="dj-info-tile-value fw-normal" style="color: var(--text-muted);">Chưa cập nhật website</div>
                     }
                 </div>
             </div>
+
+            <h3 class="dj-section-title">Giới thiệu doanh nghiệp</h3>
+            <div class="dj-prose">@cleanDesc</div>
         </div>
 
-        <!-- MÔ TẢ GIỚI THIỆU -->
-        <div>
-            <h5 class="job-section-subtitle">Giới thiệu doanh nghiệp</h5>
-            <div class="job-desc-box">@cleanDesc</div>
-        </div>
-
-        <!-- THANH THAO TÁC DƯỚI CÙNG -->
-        <div class="mycomp-footer">
+        <div class="dj-card-footer">
             <div class="d-flex flex-wrap gap-2">
-                <a href="@Url.Action("Edit", "Companies")" class="btn-submit-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-pencil-square"></i>
+                <a href="@Url.Action("Edit", "Companies")" class="btn-dj btn-dj-primary btn-dj-sm">
+                    <i class="bi bi-pencil"></i>
                     <span>Chỉnh sửa thông tin</span>
                 </a>
-
-                <a href="@Url.Action("MyJobs", "Jobs")" class="btn-profile-nav">
+                <a href="@Url.Action("MyJobs", "Jobs")" class="btn-dj btn-dj-secondary btn-dj-sm">
                     <i class="bi bi-briefcase"></i>
                     <span>Quản lý tin đăng</span>
                 </a>
-
-                <a href="@Url.Action("Create", "Jobs")" class="btn-profile-nav">
-                    <i class="bi bi-plus-circle text-orange"></i>
+                <a href="@Url.Action("Create", "Jobs")" class="btn-dj btn-dj-secondary btn-dj-sm">
+                    <i class="bi bi-plus-lg"></i>
                     <span>Đăng tin mới</span>
                 </a>
             </div>
 
-            <div>
-                @using (Html.BeginForm("Delete", "Companies", FormMethod.Post, new { style = "display:inline;" }))
-                {
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn-delete-comp-soft btn-delete-company" data-name="@Model.CompanyName">
-                        <i class="bi bi-trash3"></i>
-                        <span>Xóa công ty</span>
-                    </button>
-                }
-            </div>
+            @using (Html.BeginForm("Delete", "Companies", FormMethod.Post, new { style = "display:inline;" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-dj btn-dj-danger btn-dj-sm btn-delete-company" data-name="@Model.CompanyName">
+                    <i class="bi bi-trash3"></i>
+                    <span>Xóa công ty</span>
+                </button>
+            }
         </div>
     </div>
 </div>

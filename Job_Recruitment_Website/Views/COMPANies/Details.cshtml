@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = Model.CompanyName;
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var openJobsList = new List<JOB>();
@@ -20,10 +21,13 @@
     }
 
     string logoUrl = Model != null ? Model.Logo_Url : null;
-    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost"))
+    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
     {
-        Uri uri = new Uri(logoUrl);
-        logoUrl = uri.AbsolutePath;
+        Uri uri;
+        if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri))
+        {
+            logoUrl = uri.AbsolutePath;
+        }
     }
 
     bool hasRealLogo = !string.IsNullOrWhiteSpace(logoUrl)
@@ -32,6 +36,7 @@
     string cleanDesc = !string.IsNullOrWhiteSpace(Model.Description)
         ? Model.Description.Trim()
         : "Chưa có thông tin mô tả chi tiết cho công ty này.";
+    string initials = GetCompanyInitials(Model.CompanyName);
 }
 
 @functions {
@@ -57,156 +62,174 @@
     }
 }
 
-<!-- KHUNG HỒ SƠ CHI TIẾT DOANH NGHIỆP -->
-<div class="comp-detail-card">
-    <!-- Dải ảnh bìa thương hiệu + Nút quay lại + Số tin đang mở -->
-    <div class="comp-detail-cover">
-        <a href="@Url.Action("Index", "Companies")" class="btn-comp-back-top">
-            <i class="bi bi-arrow-left"></i>
-            <span>Danh sách công ty</span>
-        </a>
+<!-- BREADCRUMB -->
+<nav class="dj-breadcrumb" aria-label="Đường dẫn">
+    <a href="@Url.Action("Index", "Companies")">Công ty</a>
+    <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="dj-breadcrumb-current">@Model.CompanyName</span>
+</nav>
 
-        <span class="comp-detail-open-badge">
-            <i class="bi bi-briefcase-fill"></i>
-            <span>@openJobsList.Count vị trí đang mở</span>
-        </span>
-    </div>
-
-    <div class="comp-detail-body">
-        <!-- Logo nổi & Tên công ty -->
-        <div class="comp-detail-identity">
-            <div class="comp-detail-logo-frame">
+<!-- COMPANY PROFILE CARD -->
+<section class="dj-card mb-4">
+    <div class="dj-card-header align-items-start">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            <div class="dj-logo-frame dj-logo-frame-xl">
                 @if (hasRealLogo)
                 {
                     <img src="@logoUrl" alt="@Model.CompanyName"
-                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                    <div class="comp-detail-monogram" style="display:none;">@GetCompanyInitials(Model.CompanyName)</div>
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                    <span class="dj-monogram" style="display:none; font-size: 18px;">@initials</span>
                 }
                 else
                 {
-                    <div class="comp-detail-monogram">@GetCompanyInitials(Model.CompanyName)</div>
+                    <span class="dj-monogram" style="font-size: 18px;">@initials</span>
                 }
             </div>
 
-            <div class="comp-detail-title-wrap">
-                <h2 class="comp-detail-name">@Model.CompanyName</h2>
-                <div class="comp-detail-partner">
-                    <i class="bi bi-patch-check-fill"></i>
-                    <span>Nhà tuyển dụng đối tác tại D-JOBS</span>
+            <div class="min-w-0">
+                <h1 class="dj-page-title mb-1">@Model.CompanyName</h1>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <span class="dj-badge dj-badge-neutral">Đối tác tuyển dụng</span>
+                    <span class="dj-badge dj-badge-info dj-tabular">
+                        <span class="dj-badge-dot"></span>@openJobsList.Count vị trí đang mở
+                    </span>
                 </div>
             </div>
         </div>
 
-        <!-- Địa chỉ & Website -->
-        <div class="comp-detail-meta-grid">
-            <div class="comp-detail-meta-box">
-                <i class="bi bi-geo-alt-fill"></i>
-                <div>
-                    <div class="text-muted small fw-semibold mb-1">Địa chỉ trụ sở</div>
-                    <div class="fw-bold text-dark" style="font-size: 14px; line-height: 1.45;">
-                        @(string.IsNullOrWhiteSpace(Model.Address) ? "Đang cập nhật địa chỉ" : Model.Address)
-                    </div>
+        <a href="@Url.Action("Index", "Companies")" class="btn-dj btn-dj-secondary btn-dj-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Danh sách công ty</span>
+        </a>
+    </div>
+
+    <div class="dj-card-body">
+        <div class="dj-info-grid-2">
+            <div class="dj-info-tile">
+                <div class="dj-info-tile-label">Địa chỉ trụ sở</div>
+                <div class="dj-info-tile-value">
+                    @(string.IsNullOrWhiteSpace(Model.Address) ? "Đang cập nhật địa chỉ" : Model.Address)
                 </div>
             </div>
 
-            <div class="comp-detail-meta-box">
-                <i class="bi bi-globe2"></i>
-                <div>
-                    <div class="text-muted small fw-semibold mb-1">Website doanh nghiệp</div>
-                    @if (!string.IsNullOrWhiteSpace(Model.Website))
-                    {
-                        <a href="@Model.Website" target="_blank" class="fw-bold text-orange" style="font-size: 14px; word-break: break-all;">
-                            @Model.Website <i class="bi bi-box-arrow-up-right small ms-1"></i>
-                        </a>
-                    }
-                    else
-                    {
-                        <div class="text-muted fw-semibold" style="font-size: 14px;">Chưa cập nhật website</div>
-                    }
-                </div>
+            <div class="dj-info-tile">
+                <div class="dj-info-tile-label">Website doanh nghiệp</div>
+                @if (!string.IsNullOrWhiteSpace(Model.Website))
+                {
+                    <a href="@Model.Website" target="_blank" rel="noopener noreferrer" class="dj-link-accent dj-url-wrap small">
+                        @Model.Website <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                }
+                else
+                {
+                    <div class="dj-info-tile-value fw-normal" style="color: var(--text-muted);">Chưa cập nhật website</div>
+                }
             </div>
         </div>
 
-        <!-- Giới thiệu công ty -->
+        <h2 class="dj-section-title">Giới thiệu công ty</h2>
+        <div class="dj-prose">@cleanDesc</div>
+    </div>
+</section>
+
+<!-- OPEN JOBS FROM COMPANY -->
+<section>
+    <div class="dj-page-header mb-3">
         <div>
-            <h5 class="job-section-subtitle">Giới thiệu công ty</h5>
-            <div class="job-desc-box">@cleanDesc</div>
+            <h2 class="dj-section-title mb-1" style="font-size: 18px;">
+                Việc làm đang tuyển tại @Model.CompanyName
+            </h2>
+            <p class="dj-page-subtitle">Ứng tuyển trực tiếp vào các vị trí phù hợp với kinh nghiệm của bạn</p>
         </div>
     </div>
-</div>
 
-<!-- DANH SÁCH VIỆC LÀM ĐANG TUYỂN DỤNG CỦA CÔNG TY -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-    <div>
-        <h3 class="fw-bold text-dark mb-1" style="font-size: 20px;">
-            Việc làm đang tuyển dụng từ <span class="text-orange">@Model.CompanyName</span>
-        </h3>
-        <p class="text-muted small mb-0">Ứng tuyển trực tiếp vào các vị trí phù hợp với năng lực của bạn</p>
-    </div>
-</div>
-
-@if (!openJobsList.Any())
-{
-    <div class="p-4 bg-white border rounded-4 text-center text-muted mb-4">
-        <i class="bi bi-inbox fs-3 text-orange d-block mb-2"></i>
-        Hiện tại công ty chưa có tin tuyển dụng nào đang mở.
-    </div>
-}
-else
-{
-    <div class="comp-jobs-grid">
-        @foreach (var job in openJobsList)
-        {
-            <div class="job-card">
-                <div>
-                    <div class="job-card-top">
-                        <h3 class="title">
-                            <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })">@job.Title</a>
-                        </h3>
-                        <span class="badge-open">@job.Status</span>
-                    </div>
-
-                    <div class="company mb-2">
-                        <i class="bi bi-geo-alt text-orange me-1"></i>@job.Location
-                    </div>
-
-                    <div class="salary">
-                        @(string.IsNullOrEmpty(job.SalaryRange) ? "Thỏa thuận" : job.SalaryRange)
-                    </div>
-
-                    <p class="desc">@job.Description</p>
-                </div>
-
-                <div>
-                    <div class="job-card-meta">
-                        <span class="badge-category">
-                            @(job.CATEGORy != null ? job.CATEGORy.CategoryName : "Chưa phân loại")
-                        </span>
-                        <span class="deadline">
-                            Hạn nộp: @job.Deadline.ToString("dd/MM/yyyy")
-                        </span>
-                    </div>
-
-                    <div class="job-card-actions">
-                        @if (Session["UserId"] == null)
-                        {
-                            <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = job.JobId }) })" class="btn-apply">
-                                Ứng tuyển
-                            </a>
-                        }
-                        else
-                        {
-                            <a href="@Url.Action("Apply", "Applications", new { jobId = job.JobId })" class="btn-apply">
-                                Ứng tuyển
-                            </a>
-                        }
-
-                        <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })" class="btn-job-detail">
-                            <span>Chi tiết việc làm</span>
-                        </a>
-                    </div>
-                </div>
+    @if (!openJobsList.Any())
+    {
+        <div class="dj-card">
+            <div class="dj-empty">
+                <div class="dj-empty-icon"><i class="bi bi-briefcase"></i></div>
+                <h3 class="dj-empty-title">Hiện chưa có vị trí nào đang mở</h3>
+                <p class="dj-empty-desc mb-0">Công ty chưa đăng tuyển vị trí mới. Bạn có thể xem thêm cơ hội từ các doanh nghiệp khác.</p>
             </div>
-        }
-    </div>
-}
+        </div>
+    }
+    else
+    {
+        <div class="dj-job-grid">
+            @foreach (var job in openJobsList)
+            {
+                <article class="dj-job-card">
+                    <div>
+                        <div class="dj-job-card-head">
+                            <div class="dj-logo-frame">
+                                @if (hasRealLogo)
+                                {
+                                    <img src="@logoUrl" alt="@Model.CompanyName"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                    <span class="dj-monogram" style="display:none;">@initials</span>
+                                }
+                                else
+                                {
+                                    <span class="dj-monogram">@initials</span>
+                                }
+                            </div>
+                            <div class="dj-job-card-head-main">
+                                <div class="dj-job-title-row">
+                                    <h3 class="dj-job-title">
+                                        <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })">@job.Title</a>
+                                    </h3>
+                                    <span class="dj-badge dj-badge-success">
+                                        <span class="dj-badge-dot"></span>Đang mở
+                                    </span>
+                                </div>
+                                <div class="dj-job-company-line">
+                                    <span>@job.Location</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="dj-job-salary">
+                            @(string.IsNullOrEmpty(job.SalaryRange) ? "Thỏa thuận" : job.SalaryRange)
+                        </div>
+
+                        <p class="dj-job-desc">@job.Description</p>
+                    </div>
+
+                    <div>
+                        <div class="dj-job-meta-row">
+                            <span class="dj-badge dj-badge-neutral">
+                                @(job.CATEGORy != null ? job.CATEGORy.CategoryName : "Chưa phân loại")
+                            </span>
+                            <span class="dj-job-deadline">
+                                <i class="bi bi-clock" aria-hidden="true"></i>
+                                Hạn: @job.Deadline.ToString("dd/MM/yyyy")
+                            </span>
+                        </div>
+
+                        <div class="dj-job-actions">
+                            @if (Session["UserId"] == null)
+                            {
+                                <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = job.JobId }) })"
+                                   class="btn-dj btn-dj-primary btn-dj-sm btn-apply">
+                                    Ứng tuyển
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Apply", "Applications", new { jobId = job.JobId })"
+                                   class="btn-dj btn-dj-primary btn-dj-sm btn-apply">
+                                    Ứng tuyển
+                                </a>
+                            }
+
+                            <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })"
+                               class="btn-dj btn-dj-secondary btn-dj-sm">
+                                Chi tiết
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

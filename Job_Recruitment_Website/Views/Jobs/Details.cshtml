@@ -1,200 +1,229 @@
 ﻿@model Job_Recruitment_Website.Models.JOB
 
 @{
-    ViewBag.Title = "Chi tiết công việc";
+    ViewBag.Title = Model.Title + " - Chi tiết công việc";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     bool isExpired = Model.Deadline < DateTime.Today;
     int daysLeft = (Model.Deadline.Date - DateTime.Today).Days;
     string companyName = Model.COMPANy != null ? Model.COMPANy.CompanyName : "Chưa cập nhật";
     string companyLogo = Model.COMPANy != null ? Model.COMPANy.Logo_Url : null;
+    if (!string.IsNullOrWhiteSpace(companyLogo) && companyLogo.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
+    {
+        Uri uri;
+        if (Uri.TryCreate(companyLogo, UriKind.Absolute, out uri))
+        {
+            companyLogo = uri.AbsolutePath;
+        }
+    }
+    bool hasRealLogo = !string.IsNullOrWhiteSpace(companyLogo) && companyLogo.IndexOf("via.placeholder.com", StringComparison.OrdinalIgnoreCase) < 0;
     string cleanDesc = Model.Description != null ? Model.Description.Trim() : "";
 }
 
-<!-- THÔNG BÁO TRẠNG THÁI -->
+@functions {
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "DJ";
+        string cleaned = name.Trim();
+        string[] prefixes = { "công ty tnhh", "công ty cổ phần", "công ty cp", "tổng công ty", "tập đoàn", "công ty" };
+        foreach (var p in prefixes)
+        {
+            if (cleaned.ToLower().StartsWith(p))
+            {
+                cleaned = cleaned.Substring(p.Length).Trim();
+                break;
+            }
+        }
+        var parts = cleaned.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+        {
+            return (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpper();
+        }
+        return cleaned.Length >= 2 ? cleaned.Substring(0, 2).ToUpper() : cleaned.ToUpper();
+    }
+}
+
+<!-- BREADCRUMB -->
+<nav class="dj-breadcrumb" aria-label="Đường dẫn">
+    <a href="@Url.Action("Index", "Jobs")">Việc làm</a>
+    @if (Model.CATEGORy != null)
+    {
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <a href="@Url.Action("Index", "Jobs", new { categoryId = Model.CategoryId })">@Model.CATEGORy.CategoryName</a>
+    }
+    <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="dj-breadcrumb-current">Chi tiết</span>
+</nav>
+
+<!-- ALERTS -->
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger rounded-3 py-2 small fw-semibold mb-3">
-        ⚠ @TempData["Error"]
+    <div class="dj-alert dj-alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
     </div>
 }
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success rounded-3 py-2 small fw-semibold mb-3">
-        ✔ @TempData["Success"]
+    <div class="dj-alert dj-alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>@TempData["Success"]</span>
     </div>
 }
 
-<div class="job-detail-card mb-4">
-    <!-- HEADER TIN TUYỂN DỤNG -->
-    <div class="job-detail-header">
-        <div class="job-detail-brand">
-            @if (!string.IsNullOrEmpty(companyLogo))
-            {
-                <img src="@companyLogo" alt="@companyName" class="job-detail-logo" />
-            }
-            else
-            {
-                <div class="job-detail-logo-fallback">
-                    <i class="bi bi-building"></i>
+<!-- 8/4 ASYMMETRIC DETAIL LAYOUT -->
+<div class="dj-detail-grid">
+    <!-- MAIN DESCRIPTION CARD -->
+    <article class="dj-card">
+        <div class="dj-card-header align-items-start">
+            <div class="d-flex align-items-start gap-3 min-w-0">
+                <div class="dj-logo-frame dj-logo-frame-lg">
+                    @if (hasRealLogo)
+                    {
+                        <img src="@companyLogo" alt="@companyName"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                        <span class="dj-monogram" style="display:none;">@GetInitials(companyName)</span>
+                    }
+                    else
+                    {
+                        <span class="dj-monogram">@GetInitials(companyName)</span>
+                    }
                 </div>
-            }
+                <div class="min-w-0">
+                    <h1 class="dj-page-title mb-1" style="font-size: 22px;">@Model.Title</h1>
+                    <div class="d-flex align-items-center flex-wrap gap-2">
+                        @if (Model.COMPANy != null)
+                        {
+                            <a href="@Url.Action("Details", "Companies", new { id = Model.CompanyId })" class="dj-link-accent small">
+                                @companyName
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="small" style="color: var(--text-secondary);">@companyName</span>
+                        }
+                        <span class="text-muted">•</span>
+                        <span class="small" style="color: var(--text-muted);">@Model.Location</span>
+                    </div>
+                </div>
+            </div>
 
-            <div>
-                <h2 class="job-detail-title">@Model.Title</h2>
-                @if (Model.COMPANy != null)
+            <div class="flex-shrink-0">
+                @if (Model.Status == "Open" && !isExpired)
                 {
-                    <a href="@Url.Action("Details", "Companies", new { id = Model.CompanyId })" class="job-detail-company-link">
-                        <i class="bi bi-building-check text-orange"></i>
-                        <span>@companyName</span>
-                    </a>
+                    <span class="dj-badge dj-badge-success">
+                        <span class="dj-badge-dot"></span>Đang mở ứng tuyển
+                    </span>
+                }
+                else if (isExpired)
+                {
+                    <span class="dj-badge dj-badge-danger">
+                        <span class="dj-badge-dot"></span>Đã hết hạn nộp
+                    </span>
                 }
                 else
                 {
-                    <span class="job-detail-company-link">
-                        <i class="bi bi-building text-orange"></i>
-                        <span>@companyName</span>
+                    <span class="dj-badge dj-badge-neutral">
+                        <span class="dj-badge-dot"></span>Đã đóng
                     </span>
                 }
             </div>
         </div>
 
-        <div>
-            @if (Model.Status == "Open" && !isExpired)
-            {
-                <span class="job-status-pill status-open">
-                    <i class="bi bi-check-circle-fill"></i> Đang mở ứng tuyển
-                </span>
-            }
-            else if (isExpired)
-            {
-                <span class="job-status-pill status-expired">
-                    <i class="bi bi-exclamation-circle-fill"></i> Đã hết hạn nộp
-                </span>
-            }
-            else
-            {
-                <span class="job-status-pill status-closed">
-                    <i class="bi bi-lock-fill"></i> Đã đóng
-                </span>
-            }
+        <div class="dj-card-body">
+            <h2 class="dj-section-title">Mô tả chi tiết công việc</h2>
+            <div class="dj-prose">@cleanDesc</div>
         </div>
-    </div>
+    </article>
 
-    <!-- NỘI DUNG CHI TIẾT -->
-    <div class="job-detail-body">
-        <!-- LƯỚI THÔNG TIN NHANH -->
-        <div class="job-meta-grid">
-            <div class="job-meta-item">
-                <div class="job-meta-icon icon-salary">
-                    <i class="bi bi-cash-stack"></i>
-                </div>
-                <div>
-                    <div class="job-meta-label">Mức lương</div>
-                    <div class="job-meta-value val-salary">
+    <!-- STICKY SUMMARY SIDEBAR -->
+    <aside class="dj-card dj-detail-sticky" aria-label="Tóm tắt vị trí">
+        <div class="dj-card-body">
+            <h2 class="dj-section-title">Thông tin chung</h2>
+
+            <div class="dj-meta-list">
+                <div class="dj-meta-row">
+                    <span class="dj-meta-label">Mức lương</span>
+                    <span class="dj-meta-value dj-tabular">
                         @(string.IsNullOrEmpty(Model.SalaryRange) ? "Thỏa thuận" : Model.SalaryRange)
-                    </div>
+                    </span>
                 </div>
-            </div>
-
-            <div class="job-meta-item">
-                <div class="job-meta-icon">
-                    <i class="bi bi-geo-alt-fill"></i>
+                <div class="dj-meta-row">
+                    <span class="dj-meta-label">Địa điểm</span>
+                    <span class="dj-meta-value">@Model.Location</span>
                 </div>
-                <div>
-                    <div class="job-meta-label">Địa điểm làm việc</div>
-                    <div class="job-meta-value">@Model.Location</div>
-                </div>
-            </div>
-
-            <div class="job-meta-item">
-                <div class="job-meta-icon">
-                    <i class="bi bi-grid-fill"></i>
-                </div>
-                <div>
-                    <div class="job-meta-label">Ngành nghề</div>
-                    <div class="job-meta-value">
+                <div class="dj-meta-row">
+                    <span class="dj-meta-label">Ngành nghề</span>
+                    <span class="dj-meta-value">
                         @(Model.CATEGORy != null ? Model.CATEGORy.CategoryName : "Chưa phân loại")
-                    </div>
+                    </span>
                 </div>
-            </div>
-
-            <div class="job-meta-item">
-                <div class="job-meta-icon">
-                    <i class="bi bi-calendar-check-fill"></i>
+                <div class="dj-meta-row">
+                    <span class="dj-meta-label">Ngày đăng</span>
+                    <span class="dj-meta-value dj-tabular">@Model.PostedDate.ToString("dd/MM/yyyy")</span>
                 </div>
-                <div>
-                    <div class="job-meta-label">Ngày đăng tin</div>
-                    <div class="job-meta-value">@Model.PostedDate.ToString("dd/MM/yyyy")</div>
-                </div>
-            </div>
-
-            <div class="job-meta-item" style="grid-column: span 2;">
-                <div class="job-meta-icon">
-                    <i class="bi bi-hourglass-split"></i>
-                </div>
-                <div>
-                    <div class="job-meta-label">Hạn chót nộp hồ sơ</div>
-                    <div class="job-meta-value @(isExpired ? "text-danger" : "")">
+                <div class="dj-meta-row">
+                    <span class="dj-meta-label">Hạn nộp</span>
+                    <span class="dj-meta-value dj-tabular @(isExpired ? "text-danger" : "")">
                         @Model.Deadline.ToString("dd/MM/yyyy")
                         @if (!isExpired && Model.Status == "Open")
                         {
-                            <span class="small fw-semibold text-orange ms-1">
-                                (@(daysLeft == 0 ? "Hết hạn hôm nay" : "Còn " + daysLeft + " ngày"))
+                            <span class="d-block fw-normal small" style="color: var(--text-muted);">
+                                @(daysLeft == 0 ? "Hết hạn hôm nay" : "Còn " + daysLeft + " ngày")
                             </span>
                         }
-                    </div>
+                    </span>
                 </div>
             </div>
-        </div>
 
-        <!-- MÔ TẢ CHI TIẾT CÔNG VIỆC -->
-        <div>
-            <h5 class="job-section-subtitle">Mô tả chi tiết công việc</h5>
-            <div class="job-desc-box">@cleanDesc</div>
-        </div>
-
-        <!-- KHU VỰC NÚT BẤM -->
-        <div class="job-detail-footer">
-            <a href="@Url.Action("Index", "Jobs")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                <i class="bi bi-arrow-left"></i>
-                <span>Quay lại danh sách việc làm</span>
-            </a>
-
-            <div>
+            <div class="d-grid gap-2">
                 @if (Session["Role"] != null && Session["Role"].ToString() == "Candidate")
                 {
                     if (Model.Status == "Open" && !isExpired)
                     {
-                        <a href="@Url.Action("Apply", "Applications", new { jobId = Model.JobId })" class="btn-apply-detail">
-                            <i class="bi bi-send-fill"></i>
+                        <a href="@Url.Action("Apply", "Applications", new { jobId = Model.JobId })" class="btn-dj btn-dj-primary w-100 btn-apply">
+                            <i class="bi bi-send"></i>
                             <span>Ứng tuyển ngay</span>
                         </a>
                     }
                     else if (isExpired)
                     {
-                        <button class="btn btn-danger px-4 py-2 rounded-3 fw-bold" disabled>Đã quá hạn ứng tuyển</button>
+                        <button type="button" class="btn-dj btn-dj-secondary w-100" disabled>Đã quá hạn ứng tuyển</button>
                     }
                     else
                     {
-                        <button class="btn btn-secondary px-4 py-2 rounded-3 fw-bold" disabled>Tin đã đóng</button>
+                        <button type="button" class="btn-dj btn-dj-secondary w-100" disabled>Tin đã đóng</button>
                     }
                 }
                 else if (Session["Role"] == null)
                 {
                     if (Model.Status == "Open" && !isExpired)
                     {
-                        <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = Model.JobId }) })" class="btn-apply-detail">
+                        <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = Model.JobId }) })" class="btn-dj btn-dj-primary w-100 btn-apply">
                             <i class="bi bi-box-arrow-in-right"></i>
                             <span>Đăng nhập để ứng tuyển</span>
                         </a>
                     }
                     else
                     {
-                        <button class="btn btn-secondary px-4 py-2 rounded-3 fw-bold" disabled>Không còn nhận hồ sơ</button>
+                        <button type="button" class="btn-dj btn-dj-secondary w-100" disabled>Không còn nhận hồ sơ</button>
                     }
                 }
+
+                @if (Model.COMPANy != null)
+                {
+                    <a href="@Url.Action("Details", "Companies", new { id = Model.CompanyId })" class="btn-dj btn-dj-secondary w-100">
+                        <i class="bi bi-building"></i>
+                        <span>Xem trang công ty</span>
+                    </a>
+                }
+
+                <a href="@Url.Action("Index", "Jobs")" class="btn-dj btn-dj-ghost w-100">
+                    <i class="bi bi-arrow-left"></i>
+                    <span>Quay lại danh sách việc làm</span>
+                </a>
             </div>
         </div>
-    </div>
+    </aside>
 </div>

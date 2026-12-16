@@ -2,6 +2,7 @@
 
 @{
     ViewBag.Title = "Danh sách ứng viên";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var list = Model != null ? Model.ToList() : new List<Job_Recruitment_Website.Models.APPLICATION>();
@@ -11,103 +12,103 @@
     int acceptedCount = list.Count(a => a.Status == "Accepted" || a.Status == "Approved");
 }
 
-<!-- TIÊU ĐỀ TRANG -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<!-- BREADCRUMB -->
+<nav class="dj-breadcrumb" aria-label="Đường dẫn">
+    <a href="@Url.Action("MyJobs", "Jobs")">Quản lý tin đăng</a>
+    <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="dj-breadcrumb-current">Danh sách ứng viên</span>
+</nav>
+
+<!-- PAGE HEADER -->
+<div class="dj-page-header">
     <div>
-        <div class="small fw-bold text-orange text-uppercase mb-1" style="letter-spacing: 0.4px;">
-            <i class="bi bi-people-fill me-1"></i>Quản lý hồ sơ ứng tuyển (Applied → Review → Interview → Accepted / Rejected)
-        </div>
-        <h2 class="fw-bold text-dark mb-0" style="font-size: 22px;">
-            Vị trí:
-            <a href="@Url.Action("Details", "Jobs", new { id = ViewBag.JobId })" class="text-orange">
+        <h1 class="dj-page-title">
+            Ứng viên:
+            <a href="@Url.Action("Details", "Jobs", new { id = ViewBag.JobId })" class="dj-link-accent">
                 @ViewBag.JobTitle
             </a>
-        </h2>
+        </h1>
+        <p class="dj-page-subtitle">Quy trình xét duyệt chuẩn: Applied → Review → Interview → Accepted / Rejected</p>
     </div>
 
-    <a href="@Url.Action("MyJobs", "Jobs")" class="btn-profile-nav">
+    <a href="@Url.Action("MyJobs", "Jobs")" class="btn-dj btn-dj-secondary btn-dj-sm">
         <i class="bi bi-arrow-left"></i>
         <span>Quay lại danh sách tin</span>
     </a>
 </div>
 
-<!-- THÔNG BÁO -->
+<!-- ALERTS -->
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success rounded-3 py-2 small fw-semibold mb-3">✔ @TempData["Success"]</div>
+    <div class="dj-alert dj-alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>@TempData["Success"]</span>
+    </div>
 }
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger rounded-3 py-2 small fw-semibold mb-3">⚠ @TempData["Error"]</div>
+    <div class="dj-alert dj-alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
+    </div>
 }
 
-<!-- 4 THẺ THỐNG KÊ PHỄU TUYỂN DỤNG -->
-<div class="cand-stats-grid">
-    <div class="cand-stat-card">
-        <div class="cand-stat-icon st-all">
-            <i class="bi bi-people-fill"></i>
+<!-- 4 MONOCHROME FUNNEL KPI TILES -->
+<div class="dj-kpi-grid">
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Tổng hồ sơ nộp</span>
+            <i class="bi bi-people" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@totalCount</div>
-            <div class="text-muted small fw-semibold">Tổng hồ sơ nộp</div>
-        </div>
+        <div class="dj-kpi-value">@totalCount</div>
     </div>
 
-    <div class="cand-stat-card">
-        <div class="cand-stat-icon st-wait">
-            <i class="bi bi-hourglass-split"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Applied / Review</span>
+            <i class="bi bi-hourglass-split" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@reviewingCount</div>
-            <div class="text-muted small fw-semibold">Applied / Review</div>
-        </div>
+        <div class="dj-kpi-value">@reviewingCount</div>
     </div>
 
-    <div class="cand-stat-card">
-        <div class="cand-stat-icon st-itv">
-            <i class="bi bi-calendar2-check-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Interview</span>
+            <i class="bi bi-calendar2-check" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@interviewCount</div>
-            <div class="text-muted small fw-semibold">Interview (Phỏng vấn)</div>
-        </div>
+        <div class="dj-kpi-value">@interviewCount</div>
     </div>
 
-    <div class="cand-stat-card">
-        <div class="cand-stat-icon st-ok">
-            <i class="bi bi-patch-check-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Accepted</span>
+            <i class="bi bi-patch-check" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@acceptedCount</div>
-            <div class="text-muted small fw-semibold">Accepted (Đã nhận)</div>
-        </div>
+        <div class="dj-kpi-value">@acceptedCount</div>
     </div>
 </div>
 
-<!-- BẢNG DANH SÁCH ỨNG VIÊN -->
-<div class="cand-card mb-4">
+<!-- CANDIDATES TABLE -->
+<div class="dj-table-card">
     @if (!list.Any())
     {
-        <div class="p-5 text-center">
-            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-                 style="width: 64px; height: 64px; background-color: #fff0dd; color: #f7901e; font-size: 28px;">
-                <i class="bi bi-inbox-fill"></i>
-            </div>
-            <h5 class="fw-bold text-dark mb-1">Chưa có ứng viên nào nộp hồ sơ</h5>
-            <p class="text-muted small mb-0">Khi có ứng viên ứng tuyển vào vị trí này, hồ sơ và CV sẽ hiển thị tại đây.</p>
+        <div class="dj-empty">
+            <div class="dj-empty-icon"><i class="bi bi-inbox"></i></div>
+            <h2 class="dj-empty-title">Chưa có ứng viên nào nộp hồ sơ</h2>
+            <p class="dj-empty-desc mb-0">Khi có ứng viên ứng tuyển vào vị trí này, hồ sơ và CV sẽ hiển thị tại đây.</p>
         </div>
     }
     else
     {
         <div class="table-responsive">
-            <table class="cand-table">
+            <table class="dj-table">
                 <thead>
                     <tr>
                         <th>Ứng viên</th>
-                        <th>Liên hệ & Ngày nộp</th>
+                        <th>Liên hệ &amp; Ngày nộp</th>
                         <th class="text-center">Hồ sơ / Thư</th>
                         <th class="text-center">Trạng thái</th>
-                        <th class="text-center">Duyệt hồ sơ</th>
+                        <th class="text-end">Duyệt hồ sơ</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -121,14 +122,14 @@
 
                         <tr>
                             <td>
-                                <div class="cand-person">
-                                    <div class="cand-avatar">@initial</div>
-                                    <div>
-                                        <div class="fw-bold text-dark">@cName</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="dj-avatar-sm" aria-hidden="true">@initial</span>
+                                    <div class="min-w-0">
+                                        <div class="fw-semibold" style="color: var(--text-primary);">@cName</div>
                                         @if (skills != null)
                                         {
-                                            <div class="cand-skill-sub" title="@skills">
-                                                <i class="bi bi-stars text-orange me-1"></i>@skills
+                                            <div class="small text-truncate" style="color: var(--text-muted); max-width: 220px;" title="@skills">
+                                                @skills
                                             </div>
                                         }
                                     </div>
@@ -136,11 +137,9 @@
                             </td>
 
                             <td>
-                                <div class="fw-medium text-dark">@(item.USER != null ? item.USER.Email : "")</div>
-                                <div class="text-muted" style="font-size: 12.5px;">
-                                    <i class="bi bi-telephone text-orange me-1"></i>@(item.USER != null ? item.USER.Phone : "")
-                                    <span class="mx-1">•</span>
-                                    <i class="bi bi-calendar3 me-1"></i>@item.AppliedDate.ToString("dd/MM/yyyy")
+                                <div class="fw-medium" style="color: var(--text-primary);">@(item.USER != null ? item.USER.Email : "")</div>
+                                <div class="small dj-tabular" style="color: var(--text-muted); font-size: 12.5px;">
+                                    @(item.USER != null ? item.USER.Phone : "") • @item.AppliedDate.ToString("dd/MM/yyyy")
                                 </div>
                             </td>
 
@@ -150,22 +149,21 @@
                                     {
                                         <a href="@Url.Action("ViewCv", "Applications", new { id = item.ApplicationId })"
                                            target="_blank"
-                                           class="btn-view-cv-soft">
-                                            <i class="bi bi-file-earmark-pdf-fill"></i>
+                                           class="btn-dj btn-dj-secondary btn-dj-xs">
+                                            <i class="bi bi-file-earmark-pdf"></i>
                                             <span>Xem CV</span>
                                         </a>
                                     }
                                     else
                                     {
-                                        <span class="text-muted small me-1">Chưa có CV</span>
+                                        <span class="small me-1" style="color: var(--text-muted);">Chưa có CV</span>
                                     }
 
                                     @if (!string.IsNullOrEmpty(item.CoverLetter))
                                     {
                                         <button type="button"
-                                                class="btn-cover-letter"
-                                                data-letter="@item.CoverLetter"
-                                                onclick="alert(this.getAttribute('data-letter'))">
+                                                class="btn-dj btn-dj-ghost btn-dj-xs"
+                                                data-letter="@item.CoverLetter">
                                             <i class="bi bi-envelope-open"></i>
                                             <span>Xem thư</span>
                                         </button>
@@ -178,39 +176,39 @@
                                 {
                                     case "Pending":
                                     case "Submitted":
-                                        <span class="myapp-badge badge-status-pending">
-                                            <i class="bi bi-clock"></i> Applied • Chờ duyệt
+                                        <span class="dj-badge dj-badge-warning">
+                                            <span class="dj-badge-dot"></span>Applied • Chờ duyệt
                                         </span>
                                         break;
                                     case "Reviewed":
-                                        <span class="myapp-badge badge-status-reviewed">
-                                            <i class="bi bi-eye-fill"></i> Review • Đang xét
+                                        <span class="dj-badge dj-badge-info">
+                                            <span class="dj-badge-dot"></span>Review • Đang xét
                                         </span>
                                         break;
                                     case "Interview":
-                                        <span class="myapp-badge badge-status-interview">
-                                            <i class="bi bi-calendar-event-fill"></i> Interview • Phỏng vấn
+                                        <span class="dj-badge dj-badge-info">
+                                            <span class="dj-badge-dot"></span>Interview • Phỏng vấn
                                         </span>
                                         break;
                                     case "Accepted":
                                     case "Approved":
-                                        <span class="myapp-badge badge-status-accepted">
-                                            <i class="bi bi-check-circle-fill"></i> Accepted • Đã nhận
+                                        <span class="dj-badge dj-badge-success">
+                                            <span class="dj-badge-dot"></span>Accepted • Đã nhận
                                         </span>
                                         break;
                                     case "Rejected":
-                                        <span class="myapp-badge badge-status-rejected">
-                                            <i class="bi bi-x-circle-fill"></i> Rejected • Từ chối
+                                        <span class="dj-badge dj-badge-danger">
+                                            <span class="dj-badge-dot"></span>Rejected • Từ chối
                                         </span>
                                         break;
                                     default:
-                                        <span class="myapp-badge badge-status-pending">@item.Status</span>
+                                        <span class="dj-badge dj-badge-neutral">@item.Status</span>
                                         break;
                                 }
                             </td>
 
-                            <td class="text-center">
-                                <div class="cand-workflow-btns">
+                            <td class="text-end">
+                                <div class="dj-row-actions">
                                     @if (item.Status == "Pending" || item.Status == "Submitted")
                                     {
                                         using (Html.BeginForm("UpdateStatus", "Applications", FormMethod.Post, new { style = "display:inline;" }))
@@ -218,8 +216,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Reviewed" />
-                                            <button type="submit" class="btn-wf wf-review">
-                                                <i class="bi bi-eye"></i> Review
+                                            <button type="submit" class="btn-dj btn-dj-primary btn-dj-xs">
+                                                Review
                                             </button>
                                         }
                                         using (Html.BeginForm("UpdateStatus", "Applications", FormMethod.Post, new { style = "display:inline;" }))
@@ -227,8 +225,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Rejected" />
-                                            <button type="submit" class="btn-wf wf-reject">
-                                                <i class="bi bi-x-lg"></i> Reject
+                                            <button type="submit" class="btn-dj btn-dj-danger btn-dj-xs">
+                                                Reject
                                             </button>
                                         }
                                     }
@@ -239,8 +237,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Interview" />
-                                            <button type="submit" class="btn-wf wf-interview">
-                                                <i class="bi bi-calendar-plus"></i> Interview
+                                            <button type="submit" class="btn-dj btn-dj-primary btn-dj-xs">
+                                                Interview
                                             </button>
                                         }
                                         using (Html.BeginForm("UpdateStatus", "Applications", FormMethod.Post, new { style = "display:inline;" }))
@@ -248,8 +246,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Rejected" />
-                                            <button type="submit" class="btn-wf wf-reject">
-                                                <i class="bi bi-x-lg"></i> Reject
+                                            <button type="submit" class="btn-dj btn-dj-danger btn-dj-xs">
+                                                Reject
                                             </button>
                                         }
                                     }
@@ -260,8 +258,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Accepted" />
-                                            <button type="submit" class="btn-wf wf-accept">
-                                                <i class="bi bi-check2-circle"></i> Accept
+                                            <button type="submit" class="btn-dj btn-dj-primary btn-dj-xs">
+                                                Accept
                                             </button>
                                         }
                                         using (Html.BeginForm("UpdateStatus", "Applications", FormMethod.Post, new { style = "display:inline;" }))
@@ -269,8 +267,8 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Rejected" />
-                                            <button type="submit" class="btn-wf wf-reject">
-                                                <i class="bi bi-x-lg"></i> Reject
+                                            <button type="submit" class="btn-dj btn-dj-danger btn-dj-xs">
+                                                Reject
                                             </button>
                                         }
                                     }
@@ -281,7 +279,7 @@
                                             @Html.AntiForgeryToken()
                                             <input type="hidden" name="applicationId" value="@item.ApplicationId" />
                                             <input type="hidden" name="newStatus" value="Reviewed" />
-                                            <button type="submit" class="btn-wf wf-reopen" title="Đưa hồ sơ quay lại bước Review">
+                                            <button type="submit" class="btn-dj btn-dj-ghost btn-dj-xs" title="Đưa hồ sơ quay lại bước Review">
                                                 <i class="bi bi-arrow-counterclockwise"></i> Xem xét lại
                                             </button>
                                         }

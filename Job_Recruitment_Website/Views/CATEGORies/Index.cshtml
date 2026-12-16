@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = "Ngành nghề";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     bool isAdmin = Session["RoleId"] != null && (int)Session["RoleId"] == 1;
@@ -38,36 +39,36 @@
 @functions {
     public string GetCategoryIcon(string name)
     {
-        if (string.IsNullOrWhiteSpace(name)) return "bi-layers-fill";
+        if (string.IsNullOrWhiteSpace(name)) return "bi-layers";
         string lower = name.ToLower();
         if (lower.Contains("công nghệ") || lower.Contains("cntt") || lower.Contains("phần mềm") || lower.Contains("it"))
             return "bi-laptop";
         if (lower.Contains("marketing") || lower.Contains("truyền thông"))
-            return "bi-megaphone-fill";
+            return "bi-megaphone";
         if (lower.Contains("kinh doanh") || lower.Contains("bán hàng") || lower.Contains("thương mại"))
             return "bi-graph-up-arrow";
         if (lower.Contains("cơ khí") || lower.Contains("kỹ thuật") || lower.Contains("điện"))
-            return "bi-gear-wide-connected";
+            return "bi-gear";
         if (lower.Contains("tài chính") || lower.Contains("ngân hàng") || lower.Contains("kế toán"))
             return "bi-cash-coin";
         if (lower.Contains("thiết kế") || lower.Contains("đồ họa"))
-            return "bi-palette-fill";
+            return "bi-palette";
         if (lower.Contains("nhân sự") || lower.Contains("hành chính"))
-            return "bi-people-fill";
-        return "bi-layers-fill";
+            return "bi-people";
+        return "bi-layers";
     }
 }
 
-<!-- TIÊU ĐỀ TRANG -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<!-- PAGE HEADER -->
+<div class="dj-page-header">
     <div>
-        <h2 class="fw-bold text-dark mb-1">Danh mục Ngành nghề</h2>
-        <p class="text-muted small mb-0">Khám phá cơ hội việc làm đa dạng theo từng lĩnh vực chuyên môn tại D-JOBS</p>
+        <h1 class="dj-page-title">Danh mục ngành nghề</h1>
+        <p class="dj-page-subtitle">Khám phá cơ hội việc làm theo từng lĩnh vực chuyên môn tại D-JOBS</p>
     </div>
     @if (isAdmin)
     {
-        <a href="@Url.Action("Create")" class="btn btn-primary-custom px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm">
-            <i class="bi bi-plus-circle-fill"></i>
+        <a href="@Url.Action("Create")" class="btn-dj btn-dj-primary btn-dj-sm">
+            <i class="bi bi-plus-lg"></i>
             <span>Thêm ngành nghề mới</span>
         </a>
     }
@@ -75,93 +76,83 @@
 
 @if (!isAdmin)
 {
-    <!-- GIAO DIỆN DÀNH CHO ỨNG VIÊN / KHÁCH (LƯỚI CARD 2 CỘT) -->
-    <div class="category-grid-container">
-        @if (!catList.Any())
-        {
-            <div class="p-4 bg-white border rounded-4 text-muted text-center" style="grid-column: span 2;">
-                Chưa có ngành nghề nào được tạo.
+    if (!catList.Any())
+    {
+        <div class="dj-card">
+            <div class="dj-empty">
+                <div class="dj-empty-icon"><i class="bi bi-grid"></i></div>
+                <h2 class="dj-empty-title">Chưa có ngành nghề nào</h2>
+                <p class="dj-empty-desc mb-0">Danh mục ngành nghề sẽ sớm được cập nhật.</p>
             </div>
-        }
-        else
-        {
-            foreach (var item in catList)
+        </div>
+    }
+    else
+    {
+        <div class="dj-category-grid">
+            @foreach (var item in catList)
             {
                 int jobCount = openJobCounts.ContainsKey(item.CategoryId) ? openJobCounts[item.CategoryId] : 0;
                 string iconClass = GetCategoryIcon(item.CategoryName);
 
-                <div class="category-card-item">
-                    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="cat-icon-box" style="width: 46px; height: 46px; font-size: 20px;">
-                                <i class="bi @iconClass"></i>
+                <a href="@Url.Action("Index", "Jobs", new { categoryId = item.CategoryId })" class="dj-category-card">
+                    <div class="d-flex align-items-center gap-3 min-w-0">
+                        <div class="dj-category-icon" aria-hidden="true">
+                            <i class="bi @iconClass"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="fw-semibold text-truncate" style="font-size: 15px; color: var(--text-primary);">
+                                @item.CategoryName
                             </div>
-                            <div>
-                                <h5 class="category-card-name mb-1">@item.CategoryName</h5>
-                                <span class="category-job-count mb-0">
-                                    <strong class="text-orange">@jobCount</strong> việc làm đang tuyển
-                                </span>
+                            <div class="small dj-tabular" style="color: var(--text-muted);">
+                                @jobCount việc làm đang tuyển
                             </div>
                         </div>
                     </div>
-
-                    <div>
-                        <a href="@Url.Action("Index", "Jobs", new { categoryId = item.CategoryId })"
-                           class="btn-view-jobs-cat d-inline-flex align-items-center gap-2">
-                            <span>Xem việc làm</span>
-                            <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
+                    <i class="bi bi-arrow-right dj-category-arrow" aria-hidden="true"></i>
+                </a>
             }
-        }
-    </div>
+        </div>
+    }
 }
 else
 {
-    <!-- 3 THẺ THỐNG KÊ NHANH CHO ADMIN -->
-    <div class="cat-stats-grid">
-        <div class="cat-stat-card">
-            <div class="cat-stat-icon st-total">
-                <i class="bi bi-grid-1x2-fill"></i>
+    <!-- 3 MONOCHROME KPI CARDS (ADMIN) -->
+    <div class="dj-kpi-grid-3">
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Tổng ngành nghề</span>
+                <i class="bi bi-grid" aria-hidden="true"></i>
             </div>
-            <div>
-                <div class="cat-stat-num">@totalCats</div>
-                <div class="cat-stat-label">Tổng ngành nghề</div>
-            </div>
+            <div class="dj-kpi-value">@totalCats</div>
         </div>
 
-        <div class="cat-stat-card">
-            <div class="cat-stat-icon st-active">
-                <i class="bi bi-check-circle-fill"></i>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Ngành đang có tin mở</span>
+                <i class="bi bi-check-circle" aria-hidden="true"></i>
             </div>
-            <div>
-                <div class="cat-stat-num">@activeCats</div>
-                <div class="cat-stat-label">Ngành đang có tin mở</div>
-            </div>
+            <div class="dj-kpi-value">@activeCats</div>
         </div>
 
-        <div class="cat-stat-card">
-            <div class="cat-stat-icon st-jobs">
-                <i class="bi bi-briefcase-fill"></i>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label">
+                <span>Tin tuyển dụng đang mở</span>
+                <i class="bi bi-briefcase" aria-hidden="true"></i>
             </div>
-            <div>
-                <div class="cat-stat-num">@totalOpenJobs</div>
-                <div class="cat-stat-label">Tin tuyển dụng đang mở</div>
-            </div>
+            <div class="dj-kpi-value">@totalOpenJobs</div>
         </div>
     </div>
 
-    <!-- BẢNG QUẢN TRỊ NGÀNH NGHỀ CHO ADMIN -->
-    <div class="cat-admin-card mb-4">
+    <!-- ADMIN CATEGORIES TABLE -->
+    <div class="dj-table-card">
         <div class="table-responsive">
-            <table class="cat-admin-table">
+            <table class="dj-table">
                 <thead>
                     <tr>
-                        <th style="width: 13%;">Mã ngành</th>
-                        <th style="width: 42%;">Tên ngành nghề</th>
+                        <th style="width: 12%;">Mã ngành</th>
+                        <th style="width: 44%;">Tên ngành nghề</th>
                         <th class="text-center" style="width: 20%;">Số tin tuyển dụng</th>
-                        <th class="text-end" style="width: 25%;">Thao tác</th>
+                        <th class="text-end" style="width: 24%;">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -171,47 +162,39 @@ else
                         string iconClass = GetCategoryIcon(item.CategoryName);
 
                         <tr>
+                            <td><span class="dj-id-tag">#@item.CategoryId</span></td>
                             <td>
-                                <span class="cat-id-badge">#@item.CategoryId</span>
-                            </td>
-
-                            <td>
-                                <div class="cat-name-cell">
-                                    <div class="cat-icon-box">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="dj-category-icon" style="width: 34px; height: 34px; font-size: 15px;" aria-hidden="true">
                                         <i class="bi @iconClass"></i>
                                     </div>
                                     <a href="@Url.Action("Index", "Jobs", new { categoryId = item.CategoryId })"
-                                       class="cat-title-link"
-                                       title="Xem các tin tuyển dụng thuộc ngành này">
+                                       class="fw-semibold" style="color: var(--text-primary);">
                                         @item.CategoryName
                                     </a>
                                 </div>
                             </td>
-
                             <td class="text-center">
                                 @if (openCnt > 0)
                                 {
-                                    <span class="cat-job-pill has-jobs">
-                                        <i class="bi bi-briefcase-fill"></i> @openCnt tin đang mở
+                                    <span class="dj-badge dj-badge-info dj-tabular">
+                                        <span class="dj-badge-dot"></span>@openCnt tin đang mở
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="cat-job-pill no-jobs">
-                                        Chưa có tin mở
-                                    </span>
+                                    <span class="dj-badge dj-badge-neutral">Chưa có tin mở</span>
                                 }
                             </td>
-
                             <td class="text-end">
-                                <div class="cat-action-group">
-                                    <a href="@Url.Action("Edit", new { id = item.CategoryId })" class="cat-btn btn-cat-edit">
-                                        <i class="bi bi-pencil-square"></i> Sửa
+                                <div class="dj-row-actions">
+                                    <a href="@Url.Action("Edit", new { id = item.CategoryId })" class="btn-dj btn-dj-secondary btn-dj-xs">
+                                        <i class="bi bi-pencil"></i> Sửa
                                     </a>
-                                    <a href="@Url.Action("Details", new { id = item.CategoryId })" class="cat-btn btn-cat-detail">
-                                        <i class="bi bi-eye"></i> Chi tiết
+                                    <a href="@Url.Action("Details", new { id = item.CategoryId })" class="btn-dj btn-dj-ghost btn-dj-xs">
+                                        Chi tiết
                                     </a>
-                                    <a href="@Url.Action("Delete", new { id = item.CategoryId })" class="cat-btn btn-cat-delete">
+                                    <a href="@Url.Action("Delete", new { id = item.CategoryId })" class="btn-dj btn-dj-danger btn-dj-xs">
                                         <i class="bi bi-trash3"></i> Xóa
                                     </a>
                                 </div>

@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = "Chi tiết ngành nghề";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var jobsInCat = new List<JOB>();
@@ -22,123 +23,101 @@
     int totalJobsCount = jobsInCat.Count;
 }
 
-<div class="job-create-card mb-4">
-    <!-- HEADER -->
-    <div class="job-create-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div class="job-create-icon">
-                <i class="bi bi-layers-fill"></i>
-            </div>
-            <div>
-                <h3 class="fw-bold text-dark mb-1" style="font-size: 22px;">@Model.CategoryName</h3>
-                <p class="text-muted small mb-0">Thông tin chi tiết danh mục và danh sách các tin tuyển dụng trực thuộc</p>
-            </div>
-        </div>
+<div class="dj-page-narrow">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("Index")">Ngành nghề</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">@Model.CategoryName</span>
+    </nav>
 
-        <span class="cat-id-badge">Mã ngành: #@Model.CategoryId</span>
+    <div class="dj-page-header">
+        <div>
+            <h1 class="dj-page-title">@Model.CategoryName</h1>
+            <p class="dj-page-subtitle">Thông tin chi tiết danh mục và danh sách các tin tuyển dụng trực thuộc</p>
+        </div>
+        <span class="dj-id-tag">Mã ngành: #@Model.CategoryId</span>
     </div>
 
-    <!-- BODY -->
-    <div class="job-create-body">
-        <!-- 3 Ô THỐNG KÊ -->
-        <div class="mycomp-stats-row">
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-jobs">
-                    <i class="bi bi-tag-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark" style="font-size: 15px;">@Model.CategoryName</div>
-                    <div class="text-muted small fw-semibold">Tên danh mục</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-open">
-                    <i class="bi bi-check-circle-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@openJobsCount</div>
-                    <div class="text-muted small fw-semibold">Tin đang mở tuyển</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-apps">
-                    <i class="bi bi-briefcase-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5" style="line-height: 1.1;">@totalJobsCount</div>
-                    <div class="text-muted small fw-semibold">Tổng số tin thuộc ngành</div>
-                </div>
-            </div>
+    <div class="dj-kpi-grid-3">
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Tên danh mục</span></div>
+            <div class="fw-semibold" style="font-size: 16px; color: var(--text-primary); line-height: 1.35;">@Model.CategoryName</div>
         </div>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Tin đang mở tuyển</span></div>
+            <div class="dj-kpi-value">@openJobsCount</div>
+        </div>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Tổng tin thuộc ngành</span></div>
+            <div class="dj-kpi-value">@totalJobsCount</div>
+        </div>
+    </div>
 
-        <!-- DANH SÁCH TIN TUYỂN DỤNG THUỘC NGÀNH -->
-        <h6 class="job-section-subtitle">Danh sách việc làm thuộc ngành @Model.CategoryName</h6>
+    <div class="dj-table-card mb-4">
+        <div class="dj-table-toolbar">
+            <h2 class="dj-section-title mb-0">Việc làm thuộc ngành @Model.CategoryName</h2>
+        </div>
 
         @if (!jobsInCat.Any())
         {
-            <div class="p-4 bg-light border rounded-3 text-center text-muted small mb-4">
-                Hiện chưa có tin tuyển dụng nào thuộc ngành nghề này.
+            <div class="dj-empty">
+                <div class="dj-empty-icon"><i class="bi bi-briefcase"></i></div>
+                <h3 class="dj-empty-title">Chưa có tin tuyển dụng nào</h3>
+                <p class="dj-empty-desc mb-0">Hiện chưa có bài đăng nào được gắn với ngành nghề này.</p>
             </div>
         }
         else
         {
-            <div class="myjobs-card mb-4">
-                <div class="table-responsive">
-                    <table class="myjobs-table">
-                        <thead>
+            <div class="table-responsive">
+                <table class="dj-table">
+                    <thead>
+                        <tr>
+                            <th>Tiêu đề công việc</th>
+                            <th>Công ty</th>
+                            <th>Địa điểm</th>
+                            <th class="text-center">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var job in jobsInCat)
+                        {
                             <tr>
-                                <th>Tiêu đề công việc</th>
-                                <th>Công ty</th>
-                                <th>Địa điểm</th>
-                                <th class="text-center">Trạng thái</th>
+                                <td>
+                                    <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })"
+                                       class="fw-semibold" style="color: var(--text-primary);">
+                                        @job.Title
+                                    </a>
+                                </td>
+                                <td style="color: var(--text-secondary);">
+                                    @(job.COMPANy != null ? job.COMPANy.CompanyName : "Đang cập nhật")
+                                </td>
+                                <td style="color: var(--text-muted);">@job.Location</td>
+                                <td class="text-center">
+                                    @if (job.Status == "Open")
+                                    {
+                                        <span class="dj-badge dj-badge-success"><span class="dj-badge-dot"></span>Đang mở</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="dj-badge dj-badge-neutral"><span class="dj-badge-dot"></span>Đã đóng</span>
+                                    }
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var job in jobsInCat)
-                            {
-                                <tr>
-                                    <td>
-                                        <a href="@Url.Action("Details", "Jobs", new { id = job.JobId })" class="myjobs-job-title mb-0">
-                                            @job.Title
-                                        </a>
-                                    </td>
-                                    <td class="fw-semibold text-secondary">
-                                        @(job.COMPANy != null ? job.COMPANy.CompanyName : "Đang cập nhật")
-                                    </td>
-                                    <td class="text-muted">
-                                        <i class="bi bi-geo-alt text-orange me-1"></i>@job.Location
-                                    </td>
-                                    <td class="text-center">
-                                        @if (job.Status == "Open")
-                                        {
-                                            <span class="myjobs-status-badge st-open">Đang mở</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="myjobs-status-badge st-closed">Đã đóng</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+                        }
+                    </tbody>
+                </table>
             </div>
         }
+    </div>
 
-        <hr class="my-4 text-secondary opacity-25" />
-
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <a href="@Url.Action("Edit", new { id = Model.CategoryId })" class="btn-submit-job d-inline-flex align-items-center gap-2">
-                <i class="bi bi-pencil-square"></i>
-                <span>Chỉnh sửa tên ngành</span>
-            </a>
-            <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                <i class="bi bi-arrow-left"></i>
-                <span>Quay lại danh sách</span>
-            </a>
-        </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="@Url.Action("Edit", new { id = Model.CategoryId })" class="btn-dj btn-dj-primary btn-dj-sm">
+            <i class="bi bi-pencil"></i>
+            <span>Chỉnh sửa tên ngành</span>
+        </a>
+        <a href="@Url.Action("Index")" class="btn-dj btn-dj-secondary btn-dj-sm">
+            <i class="bi bi-arrow-left"></i>
+            <span>Quay lại danh sách</span>
+        </a>
     </div>
 </div>

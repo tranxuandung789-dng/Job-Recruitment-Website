@@ -181,11 +181,12 @@ namespace Job_Recruitment_Website.Controllers
                 Response.StatusCode = 404;
                 Response.TrySkipIisCustomErrors = true;
                 return Content(
-                    "<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'/><title>Không tìm thấy file CV</title></head>" +
-                    "<body style='font-family:Segoe UI,Arial,sans-serif;background:#f8f9fc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'>" +
-                    "<div style='background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:32px 40px;max-width:520px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,0.06);'>" +
-                    "<h3 style='color:#1e293b;margin:0 0 10px;'>Chưa có file PDF thực tế trên máy chủ</h3>" +
-                    "<p style='color:#64748b;line-height:1.6;margin:0;'>Đơn ứng tuyển này đang dùng dữ liệu mẫu ban đầu. Hãy dùng tài khoản Ứng viên tải lên file PDF thật để xem CV.</p>" +
+                    "<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>Không tìm thấy file CV</title></head>" +
+                    "<body style='font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#F8FAFC;color:#0F172A;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;'>" +
+                    "<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:32px 36px;max-width:500px;width:100%;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,0.05);'>" +
+                    "<div style='display:inline-block;font-size:12px;font-weight:600;color:#475569;background:#F1F5F9;border:1px solid #E2E8F0;padding:4px 12px;border-radius:999px;margin-bottom:14px;'>404 Not Found</div>" +
+                    "<h3 style='color:#0F172A;font-size:19px;font-weight:700;margin:0 0 10px;letter-spacing:-0.02em;'>Chưa có file PDF thực tế trên máy chủ</h3>" +
+                    "<p style='color:#475569;font-size:14px;line-height:1.6;margin:0;'>Đơn ứng tuyển này đang dùng dữ liệu mẫu ban đầu. Hãy dùng tài khoản Ứng viên tải lên file PDF thật để xem CV.</p>" +
                     "</div></body></html>",
                     "text/html"
                 );

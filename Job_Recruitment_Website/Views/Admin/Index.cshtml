@@ -1,96 +1,86 @@
 ﻿@model IEnumerable<Job_Recruitment_Website.Models.USER>
 
 @{
-    ViewBag.Title = "Trang quản trị Admin";
+    ViewBag.Title = "Quản trị hệ thống";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var usersList = Model != null ? Model.ToList() : new List<Job_Recruitment_Website.Models.USER>();
     int currentAdminId = Session["UserId"] != null ? (int)Session["UserId"] : 0;
 }
 
-<!-- TIÊU ĐỀ DASHBOARD -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<!-- PAGE HEADER -->
+<div class="dj-page-header">
     <div>
-        <h2 class="fw-bold text-dark mb-1">Bảng điều khiển Quản trị viên</h2>
-        <p class="text-muted small mb-0">Tổng quan số liệu hệ thống và quản lý phân quyền tài khoản tại D-JOBS</p>
+        <h1 class="dj-page-title">Bảng điều khiển quản trị</h1>
+        <p class="dj-page-subtitle">Tổng quan số liệu hệ thống và quản lý phân quyền tài khoản tại D-JOBS</p>
     </div>
-    <a href="@Url.Action("Index", "CATEGORies")" class="btn btn-primary-custom px-3 py-2 d-inline-flex align-items-center gap-2 small shadow-sm">
-        <i class="bi bi-grid-fill"></i>
-        <span>Quản lý Ngành nghề</span>
+    <a href="@Url.Action("Index", "CATEGORies")" class="btn-dj btn-dj-secondary btn-dj-sm">
+        <i class="bi bi-grid"></i>
+        <span>Quản lý ngành nghề</span>
     </a>
 </div>
 
-<!-- 4 THẺ KPI THỐNG KÊ HỆ THỐNG -->
-<div class="admin-kpi-grid">
-    <div class="admin-kpi-card">
-        <div>
-            <div class="admin-kpi-num">@ViewBag.TotalUsers</div>
-            <div class="admin-kpi-label">Người dùng</div>
+<!-- 4 MONOCHROME KPI TILES -->
+<div class="dj-kpi-grid">
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Người dùng</span>
+            <i class="bi bi-people" aria-hidden="true"></i>
         </div>
-        <div class="admin-kpi-icon kpi-users">
-            <i class="bi bi-people-fill"></i>
-        </div>
+        <div class="dj-kpi-value">@ViewBag.TotalUsers</div>
     </div>
 
-    <div class="admin-kpi-card">
-        <div>
-            <div class="admin-kpi-num">@ViewBag.TotalCompanies</div>
-            <div class="admin-kpi-label">Công ty</div>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Công ty</span>
+            <i class="bi bi-buildings" aria-hidden="true"></i>
         </div>
-        <div class="admin-kpi-icon kpi-companies">
-            <i class="bi bi-buildings-fill"></i>
-        </div>
+        <div class="dj-kpi-value">@ViewBag.TotalCompanies</div>
     </div>
 
-    <div class="admin-kpi-card">
-        <div>
-            <div class="admin-kpi-num">@ViewBag.TotalJobs</div>
-            <div class="admin-kpi-label">Tin tuyển dụng</div>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Tin tuyển dụng</span>
+            <i class="bi bi-briefcase" aria-hidden="true"></i>
         </div>
-        <div class="admin-kpi-icon kpi-jobs">
-            <i class="bi bi-briefcase-fill"></i>
-        </div>
+        <div class="dj-kpi-value">@ViewBag.TotalJobs</div>
     </div>
 
-    <div class="admin-kpi-card">
-        <div>
-            <div class="admin-kpi-num">@ViewBag.TotalApplications</div>
-            <div class="admin-kpi-label">Đơn ứng tuyển</div>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Đơn ứng tuyển</span>
+            <i class="bi bi-file-earmark-check" aria-hidden="true"></i>
         </div>
-        <div class="admin-kpi-icon kpi-apps">
-            <i class="bi bi-file-earmark-check-fill"></i>
-        </div>
+        <div class="dj-kpi-value">@ViewBag.TotalApplications</div>
     </div>
 </div>
 
-<!-- BẢNG QUẢN LÝ TÀI KHOẢN HỆ THỐNG -->
-<div class="admin-users-card mb-4">
-    <!-- THANH CÔNG CỤ TÌM KIẾM & LỌC VAI TRÒ -->
-    <div class="admin-users-toolbar">
-        <div>
-            <h5 class="fw-bold text-dark mb-0" style="font-size: 17px;">
-                Danh sách tài khoản hệ thống
-            </h5>
-        </div>
+<!-- USERS MANAGEMENT TABLE -->
+<div class="dj-table-card">
+    <div class="dj-table-toolbar">
+        <h2 class="dj-section-title mb-0">Danh sách tài khoản</h2>
 
         <div class="d-flex align-items-center gap-2 flex-wrap">
-            <div class="admin-filter-pills" id="adminRoleFilters">
-                <button type="button" class="admin-filter-btn active" data-role="all">Tất cả</button>
-                <button type="button" class="admin-filter-btn" data-role="Candidate">Candidate</button>
-                <button type="button" class="admin-filter-btn" data-role="Employer">Employer</button>
-                <button type="button" class="admin-filter-btn" data-role="Admin">Admin</button>
+            <div class="dj-segmented" id="adminRoleFilters" role="group" aria-label="Lọc theo vai trò">
+                <button type="button" class="dj-segment-btn admin-filter-btn active" data-role="all">Tất cả</button>
+                <button type="button" class="dj-segment-btn admin-filter-btn" data-role="Candidate">Candidate</button>
+                <button type="button" class="dj-segment-btn admin-filter-btn" data-role="Employer">Employer</button>
+                <button type="button" class="dj-segment-btn admin-filter-btn" data-role="Admin">Admin</button>
             </div>
 
-            <div class="admin-search-box">
-                <i class="bi bi-search"></i>
-                <input type="text" id="adminUserSearch" placeholder="Tìm tên, email, SĐT..." />
+            <div class="dj-search-input-wrap" style="flex: 1 1 220px; min-width: 0; max-width: 100%;">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="text" id="adminUserSearch" class="form-control dj-input"
+                       style="min-height: 36px; padding-top: 6px; padding-bottom: 6px;"
+                       aria-label="Tìm tài khoản theo tên, email hoặc số điện thoại"
+                       placeholder="Tìm tên, email, SĐT..." />
             </div>
         </div>
     </div>
 
-    <!-- BẢNG DỮ LIỆU -->
     <div class="table-responsive">
-        <table class="admin-users-table" id="adminUsersTable">
+        <table class="dj-table" id="adminUsersTable">
             <thead>
                 <tr>
                     <th style="width: 8%;">ID</th>
@@ -109,23 +99,17 @@
                     string fullName = !string.IsNullOrWhiteSpace(item.FullName) ? item.FullName.Trim() : "U";
                     string initial = fullName.Substring(0, 1).ToUpper();
 
-                    string avClass = displayRole == "Admin" ? "av-admin" : (displayRole == "Employer" ? "av-employer" : "av-candidate");
-                    string roleClass = displayRole == "Admin" ? "role-admin" : (displayRole == "Employer" ? "role-employer" : "role-candidate");
-                    string roleIcon = displayRole == "Admin" ? "bi-shield-lock-fill" : (displayRole == "Employer" ? "bi-building" : "bi-person-fill");
+                    string roleBadgeClass = displayRole == "Admin" ? "dj-badge-info" : "dj-badge-neutral";
 
                     <tr data-role="@displayRole">
-                        <td>
-                            <span class="cat-id-badge" style="background-color: #f1f5f9; color: #475569; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 8px;">
-                                #@item.UserId
-                            </span>
-                        </td>
+                        <td><span class="dj-id-tag">#@item.UserId</span></td>
 
                         <td>
-                            <div class="admin-user-info">
-                                <div class="admin-avatar @avClass">@initial</div>
-                                <div>
-                                    <div class="fw-bold text-dark">@item.FullName</div>
-                                    <div class="text-muted" style="font-size: 12px;">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="dj-avatar-sm" aria-hidden="true">@initial</span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold" style="color: var(--text-primary);">@item.FullName</div>
+                                    <div class="small dj-tabular" style="color: var(--text-muted); font-size: 12px;">
                                         Tạo: @item.CreatedAt.ToString("dd/MM/yyyy")
                                     </div>
                                 </div>
@@ -133,29 +117,25 @@
                         </td>
 
                         <td>
-                            <div class="fw-medium text-dark">@item.Email</div>
-                            <div class="text-muted" style="font-size: 12.5px;">
-                                <i class="bi bi-telephone me-1 text-orange"></i>@item.Phone
-                            </div>
+                            <div style="color: var(--text-primary); font-weight: 500;">@item.Email</div>
+                            <div class="small dj-tabular" style="color: var(--text-muted); font-size: 12.5px;">@item.Phone</div>
                         </td>
 
                         <td class="text-center">
-                            <span class="admin-role-pill @roleClass">
-                                <i class="bi @roleIcon"></i> @displayRole
-                            </span>
+                            <span class="dj-badge @roleBadgeClass">@displayRole</span>
                         </td>
 
                         <td class="text-center">
                             @if (item.IsActive == true)
                             {
-                                <span class="admin-status-pill is-active">
-                                    <i class="bi bi-check-circle-fill"></i> Hoạt động
+                                <span class="dj-badge dj-badge-success">
+                                    <span class="dj-badge-dot"></span>Hoạt động
                                 </span>
                             }
                             else
                             {
-                                <span class="admin-status-pill is-locked">
-                                    <i class="bi bi-slash-circle-fill"></i> Đã khóa
+                                <span class="dj-badge dj-badge-danger">
+                                    <span class="dj-badge-dot"></span>Đã khóa
                                 </span>
                             }
                         </td>
@@ -163,7 +143,7 @@
                         <td class="text-end">
                             @if (item.UserId == currentAdminId)
                             {
-                                <span class="badge bg-light text-secondary border fw-semibold px-2 py-1">Đang dùng</span>
+                                <span class="dj-badge dj-badge-neutral">Đang dùng</span>
                             }
                             else
                             {
@@ -171,14 +151,14 @@
                                 {
                                     if (item.IsActive == true)
                                     {
-                                        <button type="submit" class="btn-admin-lock">
-                                            <i class="bi bi-lock-fill"></i> Khóa
+                                        <button type="submit" class="btn-dj btn-dj-danger btn-dj-xs">
+                                            <i class="bi bi-lock"></i> Khóa
                                         </button>
                                     }
                                     else
                                     {
-                                        <button type="submit" class="btn-admin-unlock">
-                                            <i class="bi bi-unlock-fill"></i> Mở khóa
+                                        <button type="submit" class="btn-dj btn-dj-secondary btn-dj-xs">
+                                            <i class="bi bi-unlock"></i> Mở khóa
                                         </button>
                                     }
                                 }
@@ -186,6 +166,11 @@
                         </td>
                     </tr>
                 }
+                <tr id="adminEmptyRow" class="d-none">
+                    <td colspan="6" class="text-center py-4" style="color: var(--text-muted);">
+                        Không tìm thấy tài khoản nào khớp với bộ lọc hiện tại.
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -196,18 +181,25 @@
         (function () {
             var searchInput = document.getElementById('adminUserSearch');
             var filterBtns = document.querySelectorAll('#adminRoleFilters .admin-filter-btn');
-            var rows = document.querySelectorAll('#adminUsersTable tbody tr');
+            var rows = document.querySelectorAll('#adminUsersTable tbody tr[data-role]');
+            var emptyRow = document.getElementById('adminEmptyRow');
             var activeRole = 'all';
 
             function applyFilter() {
                 var kw = (searchInput ? searchInput.value : '').toLowerCase().trim();
+                var visibleCount = 0;
                 rows.forEach(function (row) {
                     var role = row.getAttribute('data-role') || '';
                     var text = row.innerText.toLowerCase();
                     var matchRole = (activeRole === 'all' || role === activeRole);
                     var matchKw = (kw === '' || text.indexOf(kw) !== -1);
-                    row.style.display = (matchRole && matchKw) ? '' : 'none';
+                    var show = matchRole && matchKw;
+                    row.style.display = show ? '' : 'none';
+                    if (show) visibleCount++;
                 });
+                if (emptyRow) {
+                    emptyRow.classList.toggle('d-none', visibleCount > 0);
+                }
             }
 
             if (searchInput) {

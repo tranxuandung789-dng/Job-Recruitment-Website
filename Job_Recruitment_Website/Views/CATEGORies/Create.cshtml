@@ -2,56 +2,53 @@
 
 @{
     ViewBag.Title = "Thêm ngành nghề mới";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 }
 
-<div class="job-create-card mb-4">
-    <!-- HEADER -->
-    <div class="job-create-header d-flex align-items-center gap-3">
-        <div class="job-create-icon">
-            <i class="bi bi-folder-plus"></i>
-        </div>
+<div class="dj-page-sm">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("Index")">Ngành nghề</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">Thêm mới</span>
+    </nav>
+
+    <div class="dj-page-header">
         <div>
-            <h3 class="fw-bold text-dark mb-1" style="font-size: 22px;">Thêm ngành nghề mới</h3>
-            <p class="text-muted small mb-0">Tạo danh mục lĩnh vực chuyên môn mới để phân loại tin tuyển dụng trên D-JOBS</p>
+            <h1 class="dj-page-title">Thêm ngành nghề mới</h1>
+            <p class="dj-page-subtitle">Tạo danh mục lĩnh vực chuyên môn mới để phân loại tin tuyển dụng</p>
         </div>
     </div>
 
-    <!-- BODY -->
-    <div class="job-create-body">
+    <div class="dj-card">
         @using (Html.BeginForm("Create", "CATEGORies", FormMethod.Post, new { novalidate = "novalidate", id = "createCategoryForm" }))
         {
             @Html.AntiForgeryToken()
-            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small rounded-3 mb-3" })
 
-            <div class="mb-4">
-                <label class="job-label" for="CategoryName">
-                    <i class="bi bi-tag-fill"></i>
-                    <span>Tên ngành nghề <span class="text-danger">*</span></span>
-                </label>
-                @Html.TextBoxFor(model => model.CategoryName, new
-                {
-                    @class = "form-control job-input",
-                    id = "CategoryName",
-                    maxlength = "150",
-                    placeholder = "VD: Trí tuệ nhân tạo (AI), Tài chính - Ngân hàng, Nhân sự..."
-                })
-                <div class="invalid-feedback" id="err-CategoryName">
-                    Vui lòng nhập tên ngành nghề.
+            <div class="dj-card-body">
+                @Html.ValidationSummary(true, "", new { @class = "dj-alert dj-alert-danger" })
+
+                <div>
+                    <label class="dj-label" for="CategoryName">Tên ngành nghề <span class="dj-required">*</span></label>
+                    @Html.TextBoxFor(model => model.CategoryName, new
+                    {
+                        @class = "form-control dj-input",
+                        id = "CategoryName",
+                        maxlength = "150",
+                        placeholder = "VD: Trí tuệ nhân tạo (AI), Tài chính - Ngân hàng, Nhân sự..."
+                    })
+                    <div class="invalid-feedback" id="err-CategoryName">Vui lòng nhập tên ngành nghề.</div>
+                    @Html.ValidationMessageFor(model => model.CategoryName, "", new { @class = "text-danger small d-block mt-1" })
                 </div>
-                @Html.ValidationMessageFor(model => model.CategoryName, "", new { @class = "text-danger small fw-semibold d-block mt-1" })
             </div>
 
-            <hr class="my-4 text-secondary opacity-25" />
-
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="submit" class="btn-submit-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-plus-circle-fill"></i>
+            <div class="dj-card-footer">
+                <button type="submit" class="btn-dj btn-dj-primary">
+                    <i class="bi bi-plus-lg"></i>
                     <span>Thêm ngành nghề</span>
                 </button>
-                <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Quay lại danh sách</span>
+                <a href="@Url.Action("Index")" class="btn-dj btn-dj-secondary">
+                    Quay lại danh sách
                 </a>
             </div>
         }

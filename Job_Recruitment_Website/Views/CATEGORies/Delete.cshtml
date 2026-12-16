@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = "Xóa ngành nghề";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     int jobCount = 0;
@@ -15,99 +16,95 @@
     }
 }
 
-<div class="job-create-card mb-4">
-    <!-- HEADER CẢNH BÁO -->
-    <div class="job-create-header d-flex align-items-center gap-3" style="background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%); border-bottom-color: #fecaca;">
-        <div class="job-create-icon" style="background-color: #fee2e2; color: #dc2626;">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-        </div>
+<div class="dj-page-sm">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("Index")">Ngành nghề</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">Xóa #@Model.CategoryId</span>
+    </nav>
+
+    <div class="dj-page-header">
         <div>
-            <h3 class="fw-bold text-danger mb-1" style="font-size: 22px;">Xác nhận xóa ngành nghề</h3>
-            <p class="text-muted small mb-0">Kiểm tra ràng buộc toàn vẹn dữ liệu trước khi xóa danh mục khỏi hệ thống</p>
+            <h1 class="dj-page-title">Xác nhận xóa ngành nghề</h1>
+            <p class="dj-page-subtitle">Kiểm tra ràng buộc dữ liệu trước khi xóa danh mục khỏi hệ thống</p>
         </div>
     </div>
 
-    <!-- BODY -->
-    <div class="job-create-body">
-        <div class="mycomp-stats-row mb-4">
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-jobs">
-                    <i class="bi bi-hash"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark fs-5">#@Model.CategoryId</div>
-                    <div class="text-muted small fw-semibold">Mã ngành nghề</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-open">
-                    <i class="bi bi-tag-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold text-dark" style="font-size: 15px;">@Model.CategoryName</div>
-                    <div class="text-muted small fw-semibold">Tên ngành nghề</div>
-                </div>
-            </div>
-
-            <div class="mycomp-stat-box">
-                <div class="mycomp-stat-icon st-apps">
-                    <i class="bi bi-briefcase-fill"></i>
-                </div>
-                <div>
-                    <div class="fw-bold @(jobCount > 0 ? "text-danger" : "text-success") fs-5">@jobCount tin</div>
-                    <div class="text-muted small fw-semibold">Tin tuyển dụng liên kết</div>
-                </div>
+    <div class="dj-kpi-grid-3">
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Mã ngành</span></div>
+            <div class="dj-kpi-value">#@Model.CategoryId</div>
+        </div>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Tên ngành nghề</span></div>
+            <div class="fw-semibold" style="font-size: 15.5px; color: var(--text-primary); line-height: 1.35;">@Model.CategoryName</div>
+        </div>
+        <div class="dj-kpi-card">
+            <div class="dj-kpi-label"><span>Tin liên kết</span></div>
+            <div class="dj-kpi-value" style="color: @(jobCount > 0 ? "var(--status-danger-text)" : "var(--status-success-text)");">
+                @jobCount
             </div>
         </div>
+    </div>
 
-        @if (jobCount > 0)
-        {
-            <div class="alert alert-danger rounded-3 py-3 px-4 mb-4" style="border-left: 4px solid #dc2626;">
-                <div class="fw-bold mb-1">
-                    <i class="bi bi-shield-exclamation me-1"></i> Không thể xóa ngành nghề này (Bảo toàn khóa ngoại)!
-                </div>
-                <div class="small">
-                    Ngành <strong>@Model.CategoryName</strong> hiện đang được tham chiếu bởi <strong>@jobCount tin tuyển dụng</strong> trong cơ sở dữ liệu. Hệ thống tự động chặn thao tác xóa để bảo vệ toàn vẹn dữ liệu (tránh mất mát tin đăng và hồ sơ ứng viên).
-                </div>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2">
-                <a href="@Url.Action("Details", new { id = Model.CategoryId })" class="btn-profile-nav">
-                    <i class="bi bi-eye text-orange"></i>
-                    <span>Xem các tin đang liên kết</span>
-                </a>
-                <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Quay lại danh sách</span>
-                </a>
-            </div>
-        }
-        else
-        {
-            <div class="alert alert-warning rounded-3 py-3 px-4 mb-4">
-                <div class="fw-bold mb-1">
-                    <i class="bi bi-question-circle-fill me-1"></i> Bạn có chắc chắn muốn xóa vĩnh viễn ngành "@Model.CategoryName" không?
-                </div>
-                <div class="small">
-                    Ngành nghề này hiện chưa có tin tuyển dụng nào tham chiếu và có thể xóa an toàn. Thao tác sau khi xác nhận sẽ không thể hoàn tác.
-                </div>
-            </div>
-
-            using (Html.BeginForm())
+    <div class="dj-card">
+        <div class="dj-card-body">
+            @if (jobCount > 0)
             {
-                @Html.AntiForgeryToken()
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="submit" class="btn btn-danger fw-bold px-4 py-2 rounded-3 d-inline-flex align-items-center gap-2">
-                        <i class="bi bi-trash3-fill"></i>
-                        <span>Xác nhận xóa vĩnh viễn</span>
-                    </button>
-                    <a href="@Url.Action("Index")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
+                <div class="dj-alert dj-alert-danger mb-0" role="alert">
+                    <i class="bi bi-shield-exclamation"></i>
+                    <div>
+                        <div class="fw-semibold mb-1">Không thể xóa ngành nghề này (Bảo toàn khóa ngoại)</div>
+                        <div class="fw-normal small">
+                            Ngành <strong>@Model.CategoryName</strong> hiện đang được tham chiếu bởi <strong>@jobCount tin tuyển dụng</strong>. Hệ thống tự động chặn thao tác xóa để bảo vệ toàn vẹn dữ liệu tin đăng và hồ sơ ứng viên.
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="dj-alert dj-alert-warning mb-0" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    <div>
+                        <div class="fw-semibold mb-1">Xác nhận xóa vĩnh viễn ngành &ldquo;@Model.CategoryName&rdquo;?</div>
+                        <div class="fw-normal small">
+                            Ngành nghề này hiện chưa có tin tuyển dụng nào liên kết và có thể xóa an toàn. Thao tác này không thể hoàn tác.
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="dj-card-footer">
+            @if (jobCount > 0)
+            {
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="@Url.Action("Details", new { id = Model.CategoryId })" class="btn-dj btn-dj-secondary btn-dj-sm">
+                        <i class="bi bi-eye"></i>
+                        <span>Xem các tin đang liên kết</span>
+                    </a>
+                    <a href="@Url.Action("Index")" class="btn-dj btn-dj-ghost btn-dj-sm">
                         <i class="bi bi-arrow-left"></i>
-                        <span>Hủy bỏ</span>
+                        <span>Quay lại danh sách</span>
                     </a>
                 </div>
             }
-        }
+            else
+            {
+                using (Html.BeginForm())
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn-dj btn-dj-danger-solid btn-dj-sm">
+                            <i class="bi bi-trash3"></i>
+                            <span>Xác nhận xóa vĩnh viễn</span>
+                        </button>
+                        <a href="@Url.Action("Index")" class="btn-dj btn-dj-secondary btn-dj-sm">
+                            Hủy bỏ
+                        </a>
+                    </div>
+                }
+            }
+        </div>
     </div>
 </div>

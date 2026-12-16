@@ -54,13 +54,13 @@ namespace Job_Recruitment_Website.Helpers
             }
 
             string html =
-                "<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'/><title>403 Forbidden - Từ chối truy cập</title></head>" +
-                "<body style='font-family:Segoe UI,Arial,sans-serif;background:#f8f9fc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;'>" +
-                "<div style='background:#fff;border:1px solid #f5c2c7;border-radius:16px;padding:34px 42px;max-width:560px;text-align:center;box-shadow:0 8px 28px rgba(15,23,42,0.06);'>" +
-                "<div style='font-size:48px;color:#dc3545;margin-bottom:8px;'>&#9888;</div>" +
-                "<h2 style='color:#dc3545;margin:0 0 12px;'>403 Forbidden - Truy cập bị từ chối!</h2>" +
-                "<p style='color:#475569;line-height:1.65;margin:0 0 24px;'>" + message + "</p>" +
-                "<a href='" + backUrl + "' style='display:inline-block;background:#f7901e;color:#fff;text-decoration:none;font-weight:700;padding:10px 26px;border-radius:10px;'>Quay về trang an toàn</a>" +
+                "<!DOCTYPE html><html lang='vi'><head><meta charset='utf-8'/><meta name='viewport' content='width=device-width,initial-scale=1'/><title>403 Forbidden - Từ chối truy cập</title></head>" +
+                "<body style='font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:#F8FAFC;color:#0F172A;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;'>" +
+                "<div style='background:#FFFFFF;border:1px solid #E2E8F0;border-radius:12px;padding:32px 36px;max-width:520px;width:100%;text-align:center;box-shadow:0 2px 8px rgba(15,23,42,0.05);'>" +
+                "<div style='display:inline-block;font-size:12px;font-weight:600;color:#991B1B;background:#FEF2F2;border:1px solid #FEE2E2;padding:4px 12px;border-radius:999px;margin-bottom:14px;'>403 Forbidden</div>" +
+                "<h2 style='color:#0F172A;font-size:20px;font-weight:700;margin:0 0 10px;letter-spacing:-0.02em;'>Truy cập bị từ chối</h2>" +
+                "<p style='color:#475569;font-size:14px;line-height:1.65;margin:0 0 24px;'>" + message + "</p>" +
+                "<a href='" + backUrl + "' style='display:inline-block;background:#0F172A;color:#FFFFFF;text-decoration:none;font-size:14px;font-weight:500;padding:10px 22px;border-radius:8px;'>Quay về trang an toàn</a>" +
                 "</div></body></html>";
 
             return new ContentResult

@@ -1,58 +1,61 @@
 ﻿@{
     ViewBag.Title = "Đăng nhập";
+    ViewBag.LayoutMode = "auth";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 }
 
-<div class="row justify-content-center my-4">
-    <div class="col-md-8 col-lg-6">
-        <div class="card shadow-sm border-0 rounded-4 p-4 p-md-5 bg-white" style="max-width: 440px; margin: 0 auto; border: 1px solid #fff3e0 !important;">
+<div class="dj-auth-card">
+    <div class="mb-4">
+        <h1 class="dj-page-title mb-1" style="font-size: 22px;">Đăng nhập</h1>
+        <p class="dj-page-subtitle">Chào mừng bạn quay trở lại với D-JOBS</p>
+    </div>
 
-            <div class="text-center mb-4">
-                <h3 class="fw-bold text-dark mb-1">Đăng nhập</h3>
-                <p class="text-muted small">Chào mừng bạn quay trở lại với D-JOBS</p>
+    @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { novalidate = "novalidate", id = "loginForm" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="returnUrl" value="@(ViewBag.ReturnUrl ?? Request.QueryString["returnUrl"])" />
+
+        if (ViewBag.Error != null)
+        {
+            <div class="dj-alert dj-alert-danger" role="alert">
+                <i class="bi bi-exclamation-circle"></i>
+                <span>@ViewBag.Error</span>
             </div>
+        }
 
-            @using (Html.BeginForm("Login", "Account", FormMethod.Post, new { novalidate = "novalidate", id = "loginForm" }))
-            {
-                @Html.AntiForgeryToken()
-
-                <!-- LƯU GIỮ ĐƯỜNG DẪN TRƯỚC ĐÓ ĐỂ TỰ ĐỘNG QUAY LẠI SAU KHI ĐĂNG NHẬP -->
-                <input type="hidden" name="returnUrl" value="@(ViewBag.ReturnUrl ?? Request.QueryString["returnUrl"])" />
-
-                if (ViewBag.Error != null)
-                {
-                    <div class="alert alert-danger py-2 small rounded-3 text-center fw-semibold">@ViewBag.Error</div>
-                }
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small text-secondary">Email</label>
-                    <input type="email" id="email" name="email" class="form-control rounded-3 py-2" placeholder="name@example.com" />
-                    <div class="invalid-feedback" id="err-Email">
-                        Vui lòng nhập địa chỉ email.
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label fw-semibold small text-secondary">Mật khẩu</label>
-                    <input type="password" id="password" name="password" class="form-control rounded-3 py-2" placeholder="••••••••" />
-                    <div class="invalid-feedback" id="err-Password">
-                        Vui lòng nhập mật khẩu.
-                    </div>
-                </div>
-
-                <div class="d-grid mt-4">
-                    <button type="submit" class="btn text-white fw-bold py-2 rounded-3 shadow-sm" style="background-color: #f7931e; border: none;">
-                        Đăng nhập
-                    </button>
-                </div>
-            }
-
-            <div class="text-center mt-4">
-                <span class="text-muted small">Chưa có tài khoản?</span>
-                <a href="@Url.Action("Register", "Account")" class="text-decoration-none fw-bold" style="color: #f7931e;">Đăng ký ngay</a>
+        <div class="mb-3">
+            <label class="dj-label" for="email">Email</label>
+            <input type="email" id="email" name="email" autocomplete="email"
+                   class="form-control dj-input" placeholder="name@example.com" />
+            <div class="invalid-feedback" id="err-Email">
+                Vui lòng nhập địa chỉ email.
             </div>
-
         </div>
+
+        <div class="mb-4">
+            <label class="dj-label" for="password">Mật khẩu</label>
+            <div class="dj-password-wrap">
+                <input type="password" id="password" name="password" autocomplete="current-password"
+                       class="form-control dj-input" placeholder="Nhập mật khẩu" />
+                <button type="button" class="dj-password-toggle" data-toggle-password="password"
+                        aria-label="Hiện mật khẩu" aria-pressed="false">
+                    <i class="bi bi-eye"></i>
+                </button>
+                <div class="invalid-feedback" id="err-Password">
+                    Vui lòng nhập mật khẩu.
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-dj btn-dj-primary w-100">
+            Đăng nhập
+        </button>
+    }
+
+    <div class="text-center mt-4 pt-3" style="border-top: 1px solid var(--border-subtle); font-size: 13.5px; color: var(--text-muted);">
+        <span>Chưa có tài khoản?</span>
+        <a href="@Url.Action("Register", "Account")" class="dj-link-accent ms-1">Đăng ký ngay</a>
     </div>
 </div>
 
@@ -97,14 +100,12 @@
                 return true;
             }
 
-            // Gắn sự kiện khi gõ và khi rời chuột khỏi ô
             email.addEventListener('input', function () { checkEmail(false); });
             email.addEventListener('blur', function () { checkEmail(true); });
 
             password.addEventListener('input', function () { checkPassword(false); });
             password.addEventListener('blur', function () { checkPassword(true); });
 
-            // Kiểm tra tất cả các ô khi bấm nút "Đăng nhập"
             form.addEventListener('submit', function (e) {
                 var validEmail = checkEmail(true);
                 var validPass = checkPassword(true);

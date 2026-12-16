@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = "Quản lý tin tuyển dụng";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var jobsList = Model != null ? Model.ToList() : new List<JOB>();
@@ -25,102 +26,94 @@
     int totalApplicants = appCounts.Values.Sum();
 }
 
-<!-- TIÊU ĐỀ TRANG & NÚT ĐĂNG TIN MỚI -->
-<div class="job-section-header d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+<!-- PAGE HEADER -->
+<div class="dj-page-header">
     <div>
-        <h2 class="fw-bold text-dark mb-1">Danh sách tin tuyển dụng của công ty</h2>
-        <p class="text-muted small mb-0">Quản lý trạng thái bài đăng và duyệt hồ sơ ứng viên ứng tuyển</p>
+        <h1 class="dj-page-title">Quản lý tin tuyển dụng</h1>
+        <p class="dj-page-subtitle">Theo dõi trạng thái bài đăng và duyệt hồ sơ ứng viên của công ty</p>
     </div>
-    <a href="@Url.Action("Create", "Jobs")" class="btn btn-primary-custom px-4 py-2 d-inline-flex align-items-center gap-2 shadow-sm">
-        <i class="bi bi-plus-circle-fill"></i>
+    <a href="@Url.Action("Create", "Jobs")" class="btn-dj btn-dj-primary btn-dj-sm">
+        <i class="bi bi-plus-lg"></i>
         <span>Đăng tin mới</span>
     </a>
 </div>
 
-<!-- THÔNG BÁO -->
+<!-- ALERTS -->
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success alert-dismissible fade show rounded-3 py-2 small fw-semibold mb-3" role="alert">
-        ✔ @TempData["Success"]
+    <div class="dj-alert dj-alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>@TempData["Success"]</span>
     </div>
 }
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger alert-dismissible fade show rounded-3 py-2 small fw-semibold mb-3" role="alert">
-        ⚠ @TempData["Error"]
+    <div class="dj-alert dj-alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
     </div>
 }
 
-<!-- 4 THẺ THỐNG KÊ NHANH CHO NHÀ TUYỂN DỤNG -->
-<div class="myjobs-stats-grid">
-    <div class="myjobs-stat-card">
-        <div class="myjobs-stat-icon icon-total">
-            <i class="bi bi-briefcase-fill"></i>
+<!-- 4 MONOCHROME KPI TILES -->
+<div class="dj-kpi-grid">
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Tổng tin đã đăng</span>
+            <i class="bi bi-briefcase" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myjobs-stat-num">@totalJobs</div>
-            <div class="myjobs-stat-label">Tổng tin đã đăng</div>
-        </div>
+        <div class="dj-kpi-value">@totalJobs</div>
     </div>
 
-    <div class="myjobs-stat-card">
-        <div class="myjobs-stat-icon icon-open">
-            <i class="bi bi-check-circle-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Đang mở tuyển</span>
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myjobs-stat-num">@openJobs</div>
-            <div class="myjobs-stat-label">Đang mở tuyển</div>
-        </div>
+        <div class="dj-kpi-value">@openJobs</div>
     </div>
 
-    <div class="myjobs-stat-card">
-        <div class="myjobs-stat-icon icon-closed">
-            <i class="bi bi-archive-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Đã đóng / Hết hạn</span>
+            <i class="bi bi-archive" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myjobs-stat-num">@closedJobs</div>
-            <div class="myjobs-stat-label">Đã đóng / Hết hạn</div>
-        </div>
+        <div class="dj-kpi-value">@closedJobs</div>
     </div>
 
-    <div class="myjobs-stat-card">
-        <div class="myjobs-stat-icon icon-candidates">
-            <i class="bi bi-people-fill"></i>
+    <div class="dj-kpi-card">
+        <div class="dj-kpi-label">
+            <span>Tổng đơn ứng tuyển</span>
+            <i class="bi bi-people" aria-hidden="true"></i>
         </div>
-        <div>
-            <div class="myjobs-stat-num">@totalApplicants</div>
-            <div class="myjobs-stat-label">Tổng đơn ứng tuyển</div>
-        </div>
+        <div class="dj-kpi-value">@totalApplicants</div>
     </div>
 </div>
 
-<!-- BẢNG QUẢN LÝ TIN TUYỂN DỤNG -->
-<div class="myjobs-card mb-4">
+<!-- JOBS MANAGEMENT TABLE -->
+<div class="dj-table-card">
     @if (!jobsList.Any())
     {
-        <div class="p-5 text-center">
-            <div class="mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle"
-                 style="width: 64px; height: 64px; background-color: #fff0dd; color: #f7901e; font-size: 28px;">
-                <i class="bi bi-megaphone-fill"></i>
-            </div>
-            <h5 class="fw-bold text-dark mb-1">Chưa có tin tuyển dụng nào được đăng</h5>
-            <p class="text-muted small mb-3">Hãy bấm nút <strong>"Đăng tin mới"</strong> để tạo bài đăng đầu tiên cho công ty của bạn!</p>
-            <a href="@Url.Action("Create", "Jobs")" class="btn btn-primary-custom px-4 py-2">
-                <i class="bi bi-plus-lg me-1"></i> Đăng tin ngay
+        <div class="dj-empty">
+            <div class="dj-empty-icon"><i class="bi bi-briefcase"></i></div>
+            <h2 class="dj-empty-title">Chưa có tin tuyển dụng nào được đăng</h2>
+            <p class="dj-empty-desc">Bấm &ldquo;Đăng tin mới&rdquo; để tạo bài đăng tuyển dụng đầu tiên cho doanh nghiệp của bạn.</p>
+            <a href="@Url.Action("Create", "Jobs")" class="btn-dj btn-dj-primary btn-dj-sm">
+                <i class="bi bi-plus-lg"></i>
+                <span>Đăng tin ngay</span>
             </a>
         </div>
     }
     else
     {
         <div class="table-responsive">
-            <table class="myjobs-table">
+            <table class="dj-table">
                 <thead>
                     <tr>
                         <th>Thông tin công việc</th>
                         <th>Thời hạn</th>
                         <th class="text-center">Trạng thái</th>
                         <th class="text-center">Hồ sơ nộp</th>
-                        <th class="text-center">Thao tác</th>
+                        <th class="text-end">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -130,78 +123,71 @@
                         int cnt = appCounts.ContainsKey(item.JobId) ? appCounts[item.JobId] : 0;
 
                         <tr>
-                            <!-- Cột 1: Tiêu đề + Ngành nghề + Lương + Địa điểm + Mô tả rút gọn -->
-                            <td>
-                                <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })" class="myjobs-job-title">
+                            <td style="min-width: 260px;">
+                                <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })"
+                                   class="fw-semibold d-block" style="color: var(--text-primary);">
                                     @item.Title
                                 </a>
-                                <div class="myjobs-meta-row">
+                                <div class="d-flex align-items-center flex-wrap gap-2 mt-1 small" style="color: var(--text-muted);">
                                     @if (item.CATEGORy != null)
                                     {
-                                        <span class="myjobs-cat-tag">@item.CATEGORy.CategoryName</span>
+                                        <span class="dj-badge dj-badge-neutral">@item.CATEGORy.CategoryName</span>
                                     }
-                                    <span><i class="bi bi-geo-alt text-orange"></i> @item.Location</span>
-                                    <span class="fw-bold" style="color: #059669;">
+                                    <span>@item.Location</span>
+                                    <span class="dj-tabular fw-medium" style="color: var(--text-secondary);">
                                         • @(string.IsNullOrEmpty(item.SalaryRange) ? "Thỏa thuận" : item.SalaryRange)
                                     </span>
                                 </div>
-                                <div class="myjobs-desc-preview" title="@item.Description">
-                                    @item.Description
-                                </div>
                             </td>
 
-                            <!-- Cột 2: Hạn nộp & Ngày đăng -->
                             <td class="text-nowrap">
-                                <div class="fw-bold @(isExpired ? "text-danger" : "text-dark")">
-                                    <i class="bi bi-hourglass-split text-orange me-1"></i>@item.Deadline.ToString("dd/MM/yyyy")
+                                <div class="fw-semibold dj-tabular @(isExpired ? "text-danger" : "")" style="@(!isExpired ? "color: var(--text-primary);" : "")">
+                                    @item.Deadline.ToString("dd/MM/yyyy")
                                 </div>
-                                <div class="text-muted" style="font-size: 12px; margin-top: 3px;">
+                                <div class="small dj-tabular" style="color: var(--text-muted); font-size: 12px;">
                                     Đăng: @item.PostedDate.ToString("dd/MM/yyyy")
                                 </div>
                             </td>
 
-                            <!-- Cột 3: Trạng thái -->
                             <td class="text-center">
                                 @if (item.Status == "Open" && !isExpired)
                                 {
-                                    <span class="myjobs-status-badge st-open">
-                                        <i class="bi bi-check-circle-fill"></i> Đang mở
+                                    <span class="dj-badge dj-badge-success">
+                                        <span class="dj-badge-dot"></span>Đang mở
                                     </span>
                                 }
                                 else if (item.Status == "Open" && isExpired)
                                 {
-                                    <span class="myjobs-status-badge st-expired">
-                                        <i class="bi bi-exclamation-circle-fill"></i> Quá hạn
+                                    <span class="dj-badge dj-badge-warning">
+                                        <span class="dj-badge-dot"></span>Quá hạn
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="myjobs-status-badge st-closed">
-                                        <i class="bi bi-lock-fill"></i> Đã đóng
+                                    <span class="dj-badge dj-badge-neutral">
+                                        <span class="dj-badge-dot"></span>Đã đóng
                                     </span>
                                 }
                             </td>
 
-                            <!-- Cột 4: Nút xem danh sách Ứng viên kèm số lượng -->
                             <td class="text-center">
                                 <a href="@Url.Action("Candidates", "Applications", new { jobId = item.JobId })"
-                                   class="btn-candidates-pill"
+                                   class="btn-dj btn-dj-secondary btn-dj-xs"
                                    title="Xem danh sách ứng viên nộp hồ sơ">
-                                    <i class="bi bi-people-fill"></i>
+                                    <i class="bi bi-people"></i>
                                     <span>Ứng viên</span>
-                                    <span class="candidates-count-badge">@cnt</span>
+                                    <span class="dj-nav-count">@cnt</span>
                                 </a>
                             </td>
 
-                            <!-- Cột 5: Các nút thao tác -->
-                            <td class="text-center">
-                                <div class="myjobs-actions">
-                                    <a href="@Url.Action("Edit", "Jobs", new { id = item.JobId })" class="myjobs-btn btn-act-edit" title="Chỉnh sửa tin">
-                                        <i class="bi bi-pencil-square"></i> Sửa
+                            <td class="text-end">
+                                <div class="dj-row-actions">
+                                    <a href="@Url.Action("Edit", "Jobs", new { id = item.JobId })" class="btn-dj btn-dj-secondary btn-dj-xs">
+                                        <i class="bi bi-pencil"></i> Sửa
                                     </a>
 
-                                    <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })" class="myjobs-btn btn-act-view" title="Xem chi tiết">
-                                        <i class="bi bi-eye"></i> Chi tiết
+                                    <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })" class="btn-dj btn-dj-ghost btn-dj-xs">
+                                        Chi tiết
                                     </a>
 
                                     @if (item.Status == "Open")
@@ -209,8 +195,8 @@
                                         using (Html.BeginForm("Close", "Jobs", FormMethod.Post, new { style = "display:inline;" }))
                                         {
                                             <input type="hidden" name="id" value="@item.JobId" />
-                                            <button type="submit" class="myjobs-btn btn-act-close btn-close-job" title="Tạm đóng tin tuyển dụng">
-                                                <i class="bi bi-pause-circle"></i> Đóng
+                                            <button type="submit" class="btn-dj btn-dj-secondary btn-dj-xs btn-close-job">
+                                                Đóng
                                             </button>
                                         }
                                     }
@@ -219,8 +205,8 @@
                                         using (Html.BeginForm("Reopen", "Jobs", FormMethod.Post, new { style = "display:inline;" }))
                                         {
                                             <input type="hidden" name="id" value="@item.JobId" />
-                                            <button type="submit" class="myjobs-btn btn-act-reopen" title="Mở lại tin tuyển dụng">
-                                                <i class="bi bi-arrow-clockwise"></i> Mở lại
+                                            <button type="submit" class="btn-dj btn-dj-secondary btn-dj-xs">
+                                                Mở lại
                                             </button>
                                         }
                                     }
@@ -229,7 +215,7 @@
                                     {
                                         @Html.AntiForgeryToken()
                                         <input type="hidden" name="id" value="@item.JobId" />
-                                        <button type="submit" class="myjobs-btn btn-act-delete btn-delete-job" data-title="@item.Title" title="Xóa tin tuyển dụng">
+                                        <button type="submit" class="btn-dj btn-dj-danger btn-dj-xs btn-delete-job" data-title="@item.Title">
                                             <i class="bi bi-trash3"></i> Xóa
                                         </button>
                                     }

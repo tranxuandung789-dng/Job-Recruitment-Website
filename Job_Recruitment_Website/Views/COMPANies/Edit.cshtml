@@ -2,13 +2,17 @@
 
 @{
     ViewBag.Title = "Chỉnh sửa thông tin công ty";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     string logoUrl = Model != null ? Model.Logo_Url : null;
-    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost"))
+    if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
     {
-        Uri uri = new Uri(logoUrl);
-        logoUrl = uri.AbsolutePath;
+        Uri uri;
+        if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri))
+        {
+            logoUrl = uri.AbsolutePath;
+        }
     }
 
     bool hasRealLogo = !string.IsNullOrWhiteSpace(logoUrl)
@@ -38,146 +42,116 @@
     }
 }
 
-<div class="comp-edit-card mb-4">
-    <!-- HEADER FORM -->
-    <div class="job-create-header d-flex align-items-center gap-3">
-        <div class="job-create-icon">
-            <i class="bi bi-building-gear"></i>
-        </div>
+<div class="dj-page-narrow">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("MyCompany", "Companies")">Công ty của tôi</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">Chỉnh sửa</span>
+    </nav>
+
+    <div class="dj-page-header">
         <div>
-            <h3 class="fw-bold text-dark mb-1" style="font-size: 22px;">Chỉnh sửa thông tin công ty</h3>
-            <p class="text-muted small mb-0">Cập nhật hồ sơ thương hiệu doanh nghiệp của bạn trên hệ thống D-JOBS</p>
+            <h1 class="dj-page-title">Chỉnh sửa thông tin công ty</h1>
+            <p class="dj-page-subtitle">Cập nhật hồ sơ thương hiệu doanh nghiệp của bạn trên hệ thống D-JOBS</p>
         </div>
     </div>
 
-    <!-- BODY FORM -->
-    <div class="job-create-body">
+    <div class="dj-card">
         @using (Html.BeginForm("Edit", "Companies", FormMethod.Post, new { enctype = "multipart/form-data", id = "editCompanyForm", novalidate = "novalidate" }))
         {
             @Html.AntiForgeryToken()
-            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small rounded-3 mb-3" })
             @Html.HiddenFor(model => model.CompanyId)
             @Html.HiddenFor(model => model.UserId)
 
-            <div class="row g-3">
-                <!-- 1. KHUNG LOGO HIỆN TẠI & CHỌN LOGO MỚI -->
-                <div class="col-12 mb-1">
-                    <label class="job-label">
-                        <i class="bi bi-image-fill"></i>
-                        <span>Logo thương hiệu công ty</span>
-                    </label>
+            <div class="dj-card-body">
+                @Html.ValidationSummary(true, "", new { @class = "dj-alert dj-alert-danger" })
 
-                    <div class="comp-logo-editor">
-                        <div class="comp-logo-preview-frame">
-                            <img id="logo-preview-img"
-                                 src="@(hasRealLogo ? logoUrl : "")"
-                                 alt="@Model.CompanyName"
-                                 style="@(hasRealLogo ? "display:block;" : "display:none;")"
-                                 onerror="this.style.display='none'; document.getElementById('logo-monogram-box').style.display='flex';" />
-
-                            <div id="logo-monogram-box"
-                                 class="mycomp-monogram"
-                                 style="@(hasRealLogo ? "display:none;" : "display:flex;") font-size: 24px;">
-                                @GetCompanyInitials(Model.CompanyName)
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="dj-label" for="logoFile">Logo thương hiệu công ty</label>
+                        <div class="dj-logo-editor">
+                            <div class="dj-logo-preview">
+                                <img id="logo-preview-img"
+                                     src="@(hasRealLogo ? logoUrl : "")"
+                                     alt="@Model.CompanyName"
+                                     style="@(hasRealLogo ? "display:block;" : "display:none;")"
+                                     onerror="this.style.display='none'; document.getElementById('logo-monogram-box').style.display='flex';" />
+                                <div id="logo-monogram-box"
+                                     class="dj-monogram"
+                                     style="@(hasRealLogo ? "display:none;" : "display:flex;") font-size: 20px;">
+                                    @GetCompanyInitials(Model.CompanyName)
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="comp-logo-editor-info">
-                            <input type="file" id="logoFile" name="logoFile" class="form-control job-input bg-white" accept=".jpg,.jpeg,.png" />
-                            <div class="text-muted small mt-2">
-                                <i class="bi bi-info-circle text-orange me-1"></i>
-                                Chấp nhận định dạng <strong>.JPG, .JPEG, .PNG</strong>. Để trống nếu bạn muốn giữ nguyên logo hiện tại.
+                            <div class="flex-grow-1 min-w-0">
+                                <input type="file" id="logoFile" name="logoFile" class="form-control dj-input" accept=".jpg,.jpeg,.png" />
+                                <div class="dj-helper">
+                                    Chấp nhận định dạng .JPG, .JPEG, .PNG. Để trống nếu bạn muốn giữ nguyên logo hiện tại.
+                                </div>
+                                @Html.ValidationMessage("logoFile", "", new { @class = "text-danger small d-block mt-1" })
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- 2. TÊN CÔNG TY -->
-                <div class="col-md-7">
-                    <label class="job-label" for="CompanyName">
-                        <i class="bi bi-building-fill"></i>
-                        <span>Tên công ty <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextBoxFor(model => model.CompanyName, new
-                    {
-                        @class = "form-control job-input",
-                        id = "CompanyName",
-                        maxlength = "200",
-                        placeholder = "Nhập tên đầy đủ của doanh nghiệp..."
-                    })
-                    <div class="invalid-feedback" id="err-CompanyName">
-                        Vui lòng nhập tên công ty.
+                    <div class="col-md-7">
+                        <label class="dj-label" for="CompanyName">Tên công ty <span class="dj-required">*</span></label>
+                        @Html.TextBoxFor(model => model.CompanyName, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "CompanyName",
+                            maxlength = "200",
+                            placeholder = "Nhập tên đầy đủ của doanh nghiệp..."
+                        })
+                        <div class="invalid-feedback" id="err-CompanyName">Vui lòng nhập tên công ty.</div>
+                        @Html.ValidationMessageFor(model => model.CompanyName, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.CompanyName, "", new { @class = "text-danger small" })
-                </div>
 
-                <!-- 3. WEBSITE -->
-                <div class="col-md-5">
-                    <label class="job-label" for="Website">
-                        <i class="bi bi-globe2"></i>
-                        <span>Website doanh nghiệp</span>
-                    </label>
-                    @Html.TextBoxFor(model => model.Website, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Website",
-                        maxlength = "255",
-                        placeholder = "https://tencongty.vn"
-                    })
-                    <div class="invalid-feedback" id="err-Website">
-                        Địa chỉ website phải bắt đầu bằng http:// hoặc https://
+                    <div class="col-md-5">
+                        <label class="dj-label" for="Website">Website doanh nghiệp</label>
+                        @Html.TextBoxFor(model => model.Website, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Website",
+                            maxlength = "255",
+                            placeholder = "https://tencongty.vn"
+                        })
+                        <div class="invalid-feedback" id="err-Website">Địa chỉ website phải bắt đầu bằng http:// hoặc https://</div>
+                        @Html.ValidationMessageFor(model => model.Website, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.Website, "", new { @class = "text-danger small" })
-                </div>
 
-                <!-- 4. ĐỊA CHỈ TRỤ SỞ -->
-                <div class="col-12">
-                    <label class="job-label" for="Address">
-                        <i class="bi bi-geo-alt-fill"></i>
-                        <span>Địa chỉ trụ sở <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextBoxFor(model => model.Address, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Address",
-                        maxlength = "255",
-                        placeholder = "VD: Tòa nhà Bitexco, Quận 1, TP. Hồ Chí Minh"
-                    })
-                    <div class="invalid-feedback" id="err-Address">
-                        Vui lòng nhập địa chỉ trụ sở công ty.
+                    <div class="col-12">
+                        <label class="dj-label" for="Address">Địa chỉ trụ sở <span class="dj-required">*</span></label>
+                        @Html.TextBoxFor(model => model.Address, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Address",
+                            maxlength = "255",
+                            placeholder = "VD: Tòa nhà Bitexco, Quận 1, TP. Hồ Chí Minh"
+                        })
+                        <div class="invalid-feedback" id="err-Address">Vui lòng nhập địa chỉ trụ sở công ty.</div>
+                        @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.Address, "", new { @class = "text-danger small" })
-                </div>
 
-                <!-- 5. MÔ TẢ GIỚI THIỆU CÔNG TY -->
-                <div class="col-12">
-                    <label class="job-label" for="Description">
-                        <i class="bi bi-file-earmark-text-fill"></i>
-                        <span>Mô tả giới thiệu công ty</span>
-                    </label>
-                    @Html.TextAreaFor(model => model.Description, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Description",
-                        rows = 5,
-                        placeholder = "Giới thiệu về lĩnh vực hoạt động, quy mô nhân sự, môi trường làm việc và chế độ phúc lợi..."
-                    })
-                    @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger small" })
+                    <div class="col-12">
+                        <label class="dj-label" for="Description">Mô tả giới thiệu công ty</label>
+                        @Html.TextAreaFor(model => model.Description, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Description",
+                            rows = 5,
+                            placeholder = "Giới thiệu về lĩnh vực hoạt động, quy mô nhân sự, môi trường làm việc và chế độ phúc lợi..."
+                        })
+                        @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger small d-block mt-1" })
+                    </div>
                 </div>
             </div>
 
-            <hr class="my-4 text-secondary opacity-25" />
-
-            <!-- NÚT LƯU & QUAY LẠI -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="submit" class="btn-submit-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-check2-circle"></i>
+            <div class="dj-card-footer">
+                <button type="submit" class="btn-dj btn-dj-primary">
+                    <i class="bi bi-check2"></i>
                     <span>Lưu thay đổi</span>
                 </button>
-
-                <a href="@Url.Action("MyCompany", "Companies")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Quay lại</span>
+                <a href="@Url.Action("MyCompany", "Companies")" class="btn-dj btn-dj-secondary">
+                    Quay lại
                 </a>
             </div>
         }
@@ -197,7 +171,6 @@
             var previewImg = document.getElementById('logo-preview-img');
             var monogramBox = document.getElementById('logo-monogram-box');
 
-            // Hiển thị ảnh xem trước ngay trong khung vuông khi chọn file mới
             if (logoInput && previewImg && monogramBox) {
                 logoInput.addEventListener('change', function () {
                     setTimeout(function () {

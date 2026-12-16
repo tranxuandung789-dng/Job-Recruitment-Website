@@ -2,6 +2,7 @@
 
 @{
     ViewBag.Title = "Sửa tin tuyển dụng";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     string postedDateStr = (Model != null && Model.PostedDate > DateTime.MinValue)
@@ -17,160 +18,121 @@
         : DateTime.Today.ToString("yyyy-MM-dd");
 }
 
-<div class="job-create-card mb-4">
-    <!-- HEADER FORM -->
-    <div class="job-create-header d-flex align-items-center justify-content-between flex-wrap gap-3">
-        <div class="d-flex align-items-center gap-3">
-            <div class="job-create-icon">
-                <i class="bi bi-pencil-square"></i>
-            </div>
-            <div>
-                <h3 class="fw-bold text-dark mb-1" style="font-size: 22px;">Chỉnh sửa tin tuyển dụng</h3>
-                <p class="text-muted small mb-0">
-                    Cập nhật nội dung bài đăng <strong>#@(Model != null ? Model.JobId : 0)</strong> (Ngày đăng: @postedDisplay)
-                </p>
-            </div>
-        </div>
+<div class="dj-page-narrow">
+    <nav class="dj-breadcrumb" aria-label="Đường dẫn">
+        <a href="@Url.Action("MyJobs", "Jobs")">Quản lý tin đăng</a>
+        <span class="dj-breadcrumb-sep" aria-hidden="true">/</span>
+        <span class="dj-breadcrumb-current">Chỉnh sửa #@(Model != null ? Model.JobId : 0)</span>
+    </nav>
 
+    <div class="dj-page-header">
+        <div>
+            <h1 class="dj-page-title">Chỉnh sửa tin tuyển dụng</h1>
+            <p class="dj-page-subtitle dj-tabular">
+                Bài đăng #@(Model != null ? Model.JobId : 0) • Ngày đăng: @postedDisplay
+            </p>
+        </div>
         @if (Model != null && Model.JobId > 0)
         {
-            <a href="@Url.Action("Details", "Jobs", new { id = Model.JobId })" class="btn-profile-nav">
-                <i class="bi bi-eye text-orange"></i>
+            <a href="@Url.Action("Details", "Jobs", new { id = Model.JobId })" class="btn-dj btn-dj-secondary btn-dj-sm">
+                <i class="bi bi-eye"></i>
                 <span>Xem tin hiện tại</span>
             </a>
         }
     </div>
 
-    <!-- BODY FORM -->
-    <div class="job-create-body">
+    <div class="dj-card">
         @using (Html.BeginForm("Edit", "Jobs", FormMethod.Post, new { novalidate = "novalidate", id = "editJobForm" }))
         {
             @Html.AntiForgeryToken()
-            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger py-2 small rounded-3 mb-3" })
             @Html.HiddenFor(model => model.JobId)
 
-            <div class="row g-3">
-                <!-- 1. TIÊU ĐỀ CÔNG VIỆC -->
-                <div class="col-12">
-                    <label class="job-label" for="Title">
-                        <i class="bi bi-pencil-square"></i>
-                        <span>Tiêu đề công việc <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextBoxFor(model => model.Title, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Title",
-                        maxlength = "200",
-                        placeholder = "VD: Tuyển Lập trình viên .NET / Nhân viên Marketing..."
-                    })
-                    <div class="invalid-feedback" id="err-Title">
-                        Vui lòng nhập tiêu đề công việc.
-                    </div>
-                    @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger small fw-semibold" })
-                </div>
+            <div class="dj-card-body">
+                @Html.ValidationSummary(true, "", new { @class = "dj-alert dj-alert-danger" })
 
-                <!-- 2. NGÀNH NGHỀ -->
-                <div class="col-md-6">
-                    <label class="job-label" for="CategoryId">
-                        <i class="bi bi-grid-fill"></i>
-                        <span>Ngành nghề <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.DropDownList("CategoryId", null, "-- Chọn ngành nghề --", new
-                    {
-                        @class = "form-select job-input",
-                        id = "CategoryId"
-                    })
-                    <div class="invalid-feedback" id="err-CategoryId">
-                        Vui lòng chọn ngành nghề tuyển dụng.
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="dj-label" for="Title">Tiêu đề công việc <span class="dj-required">*</span></label>
+                        @Html.TextBoxFor(model => model.Title, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Title",
+                            maxlength = "200",
+                            placeholder = "VD: Lập trình viên .NET / Chuyên viên Marketing..."
+                        })
+                        <div class="invalid-feedback" id="err-Title">Vui lòng nhập tiêu đề công việc.</div>
+                        @Html.ValidationMessageFor(model => model.Title, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.CategoryId, "", new { @class = "text-danger small fw-semibold" })
-                </div>
 
-                <!-- 3. MỨC LƯƠNG -->
-                <div class="col-md-6">
-                    <label class="job-label" for="SalaryRange">
-                        <i class="bi bi-cash-stack"></i>
-                        <span>Mức lương <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextBoxFor(model => model.SalaryRange, new
-                    {
-                        @class = "form-control job-input",
-                        id = "SalaryRange",
-                        maxlength = "100",
-                        placeholder = "VD: 15 - 20 triệu VNĐ hoặc Thỏa thuận"
-                    })
-                    <div class="invalid-feedback" id="err-SalaryRange">
-                        Vui lòng nhập mức lương.
+                    <div class="col-md-6">
+                        <label class="dj-label" for="CategoryId">Ngành nghề <span class="dj-required">*</span></label>
+                        @Html.DropDownList("CategoryId", null, "-- Chọn ngành nghề --", new
+                        {
+                            @class = "form-select dj-input",
+                            id = "CategoryId"
+                        })
+                        <div class="invalid-feedback" id="err-CategoryId">Vui lòng chọn ngành nghề tuyển dụng.</div>
+                        @Html.ValidationMessageFor(model => model.CategoryId, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.SalaryRange, "", new { @class = "text-danger small fw-semibold" })
-                </div>
 
-                <!-- 4. ĐỊA ĐIỂM LÀM VIỆC -->
-                <div class="col-md-6">
-                    <label class="job-label" for="Location">
-                        <i class="bi bi-geo-alt-fill"></i>
-                        <span>Địa điểm làm việc <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextBoxFor(model => model.Location, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Location",
-                        maxlength = "150",
-                        placeholder = "VD: Quận 1, TP. Hồ Chí Minh"
-                    })
-                    <div class="invalid-feedback" id="err-Location">
-                        Vui lòng nhập địa điểm làm việc.
+                    <div class="col-md-6">
+                        <label class="dj-label" for="SalaryRange">Mức lương <span class="dj-required">*</span></label>
+                        @Html.TextBoxFor(model => model.SalaryRange, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "SalaryRange",
+                            maxlength = "100",
+                            placeholder = "VD: 15 - 20 triệu VNĐ hoặc Thỏa thuận"
+                        })
+                        <div class="invalid-feedback" id="err-SalaryRange">Vui lòng nhập mức lương.</div>
+                        @Html.ValidationMessageFor(model => model.SalaryRange, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.Location, "", new { @class = "text-danger small fw-semibold" })
-                </div>
 
-                <!-- 5. HẠN CHÓT NỘP HỒ SƠ -->
-                <div class="col-md-6">
-                    <label class="job-label" for="Deadline">
-                        <i class="bi bi-calendar-event-fill"></i>
-                        <span>Hạn chót nộp hồ sơ <span class="text-danger">*</span></span>
-                    </label>
-                    <input type="date" id="Deadline" name="Deadline"
-                           value="@deadlineVal" min="@postedDateStr"
-                           data-posted="@postedDateStr" data-posted-display="@postedDisplay"
-                           class="form-control job-input" />
-                    <div class="invalid-feedback" id="err-Deadline">
-                        Vui lòng chọn hạn chót nộp hồ sơ hợp lệ.
+                    <div class="col-md-6">
+                        <label class="dj-label" for="Location">Địa điểm làm việc <span class="dj-required">*</span></label>
+                        @Html.TextBoxFor(model => model.Location, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Location",
+                            maxlength = "150",
+                            placeholder = "VD: Quận 1, TP. Hồ Chí Minh"
+                        })
+                        <div class="invalid-feedback" id="err-Location">Vui lòng nhập địa điểm làm việc.</div>
+                        @Html.ValidationMessageFor(model => model.Location, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.Deadline, "", new { @class = "text-danger small fw-semibold" })
-                </div>
 
-                <!-- 6. MÔ TẢ CHI TIẾT -->
-                <div class="col-12">
-                    <label class="job-label" for="Description">
-                        <i class="bi bi-file-earmark-text-fill"></i>
-                        <span>Mô tả chi tiết công việc <span class="text-danger">*</span></span>
-                    </label>
-                    @Html.TextAreaFor(model => model.Description, new
-                    {
-                        @class = "form-control job-input",
-                        id = "Description",
-                        rows = 6,
-                        placeholder = "- Mô tả công việc hàng ngày...\n- Yêu cầu kinh nghiệm, kỹ năng...\n- Chế độ đãi ngộ, quyền lợi..."
-                    })
-                    <div class="invalid-feedback" id="err-Description">
-                        Vui lòng nhập mô tả chi tiết công việc.
+                    <div class="col-md-6">
+                        <label class="dj-label" for="Deadline">Hạn chót nộp hồ sơ <span class="dj-required">*</span></label>
+                        <input type="date" id="Deadline" name="Deadline"
+                               value="@deadlineVal" min="@postedDateStr"
+                               data-posted="@postedDateStr" data-posted-display="@postedDisplay"
+                               class="form-control dj-input" />
+                        <div class="invalid-feedback" id="err-Deadline">Vui lòng chọn hạn chót nộp hồ sơ hợp lệ.</div>
+                        @Html.ValidationMessageFor(model => model.Deadline, "", new { @class = "text-danger small d-block mt-1" })
                     </div>
-                    @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger small fw-semibold" })
+
+                    <div class="col-12">
+                        <label class="dj-label" for="Description">Mô tả chi tiết công việc <span class="dj-required">*</span></label>
+                        @Html.TextAreaFor(model => model.Description, new
+                        {
+                            @class = "form-control dj-input",
+                            id = "Description",
+                            rows = 6,
+                            placeholder = "- Mô tả công việc hàng ngày...\n- Yêu cầu kinh nghiệm, kỹ năng...\n- Chế độ đãi ngộ, quyền lợi..."
+                        })
+                        <div class="invalid-feedback" id="err-Description">Vui lòng nhập mô tả chi tiết công việc.</div>
+                        @Html.ValidationMessageFor(model => model.Description, "", new { @class = "text-danger small d-block mt-1" })
+                    </div>
                 </div>
             </div>
 
-            <hr class="my-4 text-secondary opacity-25" />
-
-            <!-- NÚT LƯU & QUAY LẠI -->
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="submit" class="btn-submit-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-check2-circle"></i>
+            <div class="dj-card-footer">
+                <button type="submit" class="btn-dj btn-dj-primary">
+                    <i class="bi bi-check2"></i>
                     <span>Lưu thay đổi</span>
                 </button>
-                <a href="@Url.Action("MyJobs", "Jobs")" class="btn btn-outline-secondary btn-back-job d-inline-flex align-items-center gap-2">
-                    <i class="bi bi-arrow-left"></i>
-                    <span>Quay lại danh sách</span>
+                <a href="@Url.Action("MyJobs", "Jobs")" class="btn-dj btn-dj-secondary">
+                    Quay lại danh sách
                 </a>
             </div>
         }

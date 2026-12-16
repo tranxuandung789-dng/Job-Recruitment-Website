@@ -3,6 +3,7 @@
 
 @{
     ViewBag.Title = "Danh sách công ty";
+    ViewBag.LayoutMode = "workspace";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     var compList = Model != null ? Model.ToList() : new List<COMPANy>();
@@ -40,120 +41,132 @@
     }
 }
 
-<!-- TIÊU ĐỀ & THANH TÌM KIẾM CÔNG TY -->
-<div class="comp-toolbar">
-    <div class="job-section-header mb-0">
-        <h2 class="fw-bold text-dark mb-1">Danh sách Công ty đối tác</h2>
-        <p class="text-muted small mb-0">Khám phá <strong>@compList.Count</strong> doanh nghiệp uy tín đang tuyển dụng nhân tài tại D-JOBS</p>
+<!-- PAGE HEADER & LIVE SEARCH -->
+<div class="dj-page-header">
+    <div>
+        <h1 class="dj-page-title">Công ty đối tác</h1>
+        <p class="dj-page-subtitle">Khám phá <strong class="dj-tabular">@compList.Count</strong> doanh nghiệp đang tuyển dụng trên D-JOBS</p>
     </div>
 
-    <div class="comp-search-wrap">
-        <i class="bi bi-search"></i>
-        <input type="text" id="companySearchInput" placeholder="Tìm theo tên công ty, địa chỉ..." />
+    <div class="dj-search-input-wrap" style="width: 100%; max-width: 300px; flex: 0 1 300px;">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="text" id="companySearchInput" class="form-control dj-input"
+               aria-label="Tìm công ty theo tên hoặc địa chỉ"
+               placeholder="Tìm tên công ty, địa chỉ..." />
     </div>
 </div>
 
-<!-- LƯỚI DANH SÁCH CÔNG TY -->
-<div class="comp-modern-grid" id="companyGridList">
-    @if (!compList.Any())
-    {
-        <div class="p-5 bg-white border rounded-4 text-muted text-center" style="grid-column: span 2;">
-            Chưa có thông tin công ty nào trên hệ thống.
+<!-- COMPANY DIRECTORY GRID -->
+@if (!compList.Any())
+{
+    <div class="dj-card">
+        <div class="dj-empty">
+            <div class="dj-empty-icon"><i class="bi bi-building"></i></div>
+            <h2 class="dj-empty-title">Chưa có thông tin công ty nào</h2>
+            <p class="dj-empty-desc">Danh sách doanh nghiệp đối tác sẽ xuất hiện tại đây khi có nhà tuyển dụng đăng ký.</p>
         </div>
-    }
-    else
-    {
-        foreach (var item in compList)
+    </div>
+}
+else
+{
+    <div class="dj-company-grid" id="companyGridList">
+        @foreach (var item in compList)
         {
             int openCnt = openJobCounts.ContainsKey(item.CompanyId) ? openJobCounts[item.CompanyId] : 0;
             string initials = GetCompanyInitials(item.CompanyName);
             string logoUrl = item.Logo_Url;
 
-            if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost"))
+            if (!string.IsNullOrEmpty(logoUrl) && logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
             {
-                Uri uri = new Uri(logoUrl);
-                logoUrl = uri.AbsolutePath;
+                Uri uri;
+                if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri))
+                {
+                    logoUrl = uri.AbsolutePath;
+                }
             }
 
-            // Chỉ dùng ảnh khi là logo thật (bỏ qua ảnh via.placeholder.com bị mờ chữ)
             bool hasRealLogo = !string.IsNullOrWhiteSpace(logoUrl)
                                && logoUrl.IndexOf("via.placeholder.com", StringComparison.OrdinalIgnoreCase) < 0;
 
-            <div class="comp-modern-card" data-search="@((item.CompanyName + " " + item.Address).ToLower())">
-                <div>
-                    <!-- Dải nền cam nhẹ trên đầu thẻ + Số tin đang tuyển -->
-                    <div class="comp-card-top-strip">
+            <article class="dj-company-card" data-search="@((item.CompanyName + " " + item.Address).ToLower())">
+                <div class="dj-company-card-body">
+                    <div class="dj-company-card-top">
+                        <div class="dj-logo-frame dj-logo-frame-lg">
+                            @if (hasRealLogo)
+                            {
+                                <img src="@logoUrl" alt="@item.CompanyName"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                <span class="dj-monogram" style="display:none;">@initials</span>
+                            }
+                            else
+                            {
+                                <span class="dj-monogram">@initials</span>
+                            }
+                        </div>
+
                         @if (openCnt > 0)
                         {
-                            <span class="comp-open-jobs-pill">
-                                <i class="bi bi-briefcase-fill"></i> @openCnt việc đang tuyển
+                            <span class="dj-badge dj-badge-info dj-tabular">
+                                <span class="dj-badge-dot"></span>@openCnt việc mở
                             </span>
                         }
                         else
                         {
-                            <span class="comp-open-jobs-pill no-open">
-                                <i class="bi bi-building-check"></i> Đối tác D-JOBS
-                            </span>
+                            <span class="dj-badge dj-badge-neutral">Đối tác</span>
                         }
                     </div>
 
-                    <!-- Thân thẻ: Logo + Tên + Địa chỉ + Mô tả -->
-                    <div class="comp-card-body">
-                        <div class="comp-logo-wrap">
-                            @if (hasRealLogo)
-                            {
-                                <img src="@logoUrl" alt="@item.CompanyName" class="comp-logo-img"
-                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
-                                <div class="comp-logo-monogram" style="display:none;">@initials</div>
-                            }
-                            else
-                            {
-                                <div class="comp-logo-monogram">@initials</div>
-                            }
-                        </div>
+                    <h2 class="dj-company-name">
+                        <a href="@Url.Action("Details", "Companies", new { id = item.CompanyId })">@item.CompanyName</a>
+                    </h2>
 
-                        <h3 class="comp-name-title">
-                            <a href="@Url.Action("Details", "Companies", new { id = item.CompanyId })">
-                                @item.CompanyName
-                            </a>
-                        </h3>
-
-                        <div class="comp-meta-line">
-                            <i class="bi bi-geo-alt-fill"></i>
-                            <span>@(string.IsNullOrWhiteSpace(item.Address) ? "Đang cập nhật địa chỉ" : item.Address)</span>
-                        </div>
-
-                        <p class="comp-desc-text">
-                            @(string.IsNullOrWhiteSpace(item.Description) ? "Doanh nghiệp đối tác tuyển dụng chính thức trên nền tảng D-JOBS." : item.Description)
-                        </p>
+                    <div class="dj-company-meta">
+                        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                        <span>@(string.IsNullOrWhiteSpace(item.Address) ? "Đang cập nhật địa chỉ" : item.Address)</span>
                     </div>
+
+                    <p class="dj-company-desc">
+                        @(string.IsNullOrWhiteSpace(item.Description) ? "Doanh nghiệp đối tác tuyển dụng chính thức trên nền tảng D-JOBS." : item.Description)
+                    </p>
                 </div>
 
-                <!-- Nút Xem chi tiết công ty -->
-                <div class="comp-card-footer">
-                    <a href="@Url.Action("Details", "Companies", new { id = item.CompanyId })" class="btn-comp-detail">
-                        <span>Xem chi tiết công ty</span>
-                        <i class="bi bi-arrow-right"></i>
-                    </a>
-                </div>
-            </div>
+                <a href="@Url.Action("Details", "Companies", new { id = item.CompanyId })" class="dj-company-card-footer">
+                    <span>Xem chi tiết công ty</span>
+                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                </a>
+            </article>
         }
-    }
-</div>
+    </div>
+
+    <div id="companySearchEmpty" class="dj-card mt-3 d-none">
+        <div class="dj-empty">
+            <div class="dj-empty-icon"><i class="bi bi-search"></i></div>
+            <h2 class="dj-empty-title">Không tìm thấy công ty phù hợp</h2>
+            <p class="dj-empty-desc mb-0">Thử tìm kiếm với từ khóa khác.</p>
+        </div>
+    </div>
+}
 
 @section scripts {
     <script>
         (function () {
             var input = document.getElementById('companySearchInput');
-            var cards = document.querySelectorAll('#companyGridList .comp-modern-card');
+            var cards = document.querySelectorAll('#companyGridList .dj-company-card');
+            var emptyBox = document.getElementById('companySearchEmpty');
             if (!input) return;
 
             input.addEventListener('input', function () {
                 var kw = this.value.toLowerCase().trim();
+                var visible = 0;
                 cards.forEach(function (card) {
                     var hay = card.getAttribute('data-search') || '';
-                    card.style.display = (kw === '' || hay.indexOf(kw) !== -1) ? '' : 'none';
+                    var match = (kw === '' || hay.indexOf(kw) !== -1);
+                    card.style.display = match ? '' : 'none';
+                    if (match) visible++;
                 });
+                if (emptyBox) {
+                    emptyBox.classList.toggle('d-none', visible > 0);
+                }
             });
         })();
     </script>

@@ -2,13 +2,14 @@
 @using Job_Recruitment_Website.Models
 
 @{
-    ViewBag.Title = "Tin tuyển dụng";
+    ViewBag.Title = "Việc làm";
+    ViewBag.LayoutMode = "browse";
     Layout = "~/Views/Shared/_LayoutPageRecruitment.cshtml";
 
     List<CATEGORy> categories;
     using (var db = new RecruitmentDBEntities())
     {
-        categories = db.CATEGORIES.ToList();
+        categories = db.CATEGORIES.OrderBy(c => c.CategoryName).ToList();
     }
 
     int? selectedCat = null;
@@ -21,53 +22,109 @@
     string searchKeyword = Request.QueryString["search"];
     string selectedLoc = Request.QueryString["location"];
 
+    string selectedCatName = null;
+    if (selectedCat.HasValue)
+    {
+        var matchedCat = categories.FirstOrDefault(c => c.CategoryId == selectedCat.Value);
+        if (matchedCat != null)
+        {
+            selectedCatName = matchedCat.CategoryName;
+        }
+    }
+
+    bool hasActiveFilters = !string.IsNullOrWhiteSpace(searchKeyword) || selectedCat.HasValue || !string.IsNullOrWhiteSpace(selectedLoc);
+
     int currentPage = ViewBag.CurrentPage != null ? (int)ViewBag.CurrentPage : 1;
     int totalPages = ViewBag.TotalPages != null ? (int)ViewBag.TotalPages : 1;
     int totalItems = ViewBag.TotalItems != null ? (int)ViewBag.TotalItems : (Model != null ? Model.Count() : 0);
 }
 
-<!-- THÔNG BÁO TRẠNG THÁI -->
+@functions {
+    public string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "DJ";
+        string cleaned = name.Trim();
+        string[] prefixes = { "công ty tnhh", "công ty cổ phần", "công ty cp", "tổng công ty", "tập đoàn", "công ty" };
+        foreach (var p in prefixes)
+        {
+            if (cleaned.ToLower().StartsWith(p))
+            {
+                cleaned = cleaned.Substring(p.Length).Trim();
+                break;
+            }
+        }
+        var parts = cleaned.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 2)
+        {
+            return (parts[0].Substring(0, 1) + parts[1].Substring(0, 1)).ToUpper();
+        }
+        return cleaned.Length >= 2 ? cleaned.Substring(0, 2).ToUpper() : cleaned.ToUpper();
+    }
+
+    public string NormalizeLogo(string logoUrl)
+    {
+        if (string.IsNullOrWhiteSpace(logoUrl)) return null;
+        if (logoUrl.IndexOf("via.placeholder.com", StringComparison.OrdinalIgnoreCase) >= 0) return null;
+        if (logoUrl.StartsWith("http://localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            Uri uri;
+            if (Uri.TryCreate(logoUrl, UriKind.Absolute, out uri))
+            {
+                return uri.AbsolutePath;
+            }
+        }
+        return logoUrl;
+    }
+}
+
+<!-- ALERTS -->
 @if (TempData["Error"] != null)
 {
-    <div class="alert alert-danger rounded-3 py-2 small fw-semibold mb-3">
-        ⚠ @TempData["Error"]
+    <div class="dj-alert dj-alert-danger" role="alert">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>@TempData["Error"]</span>
     </div>
 }
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success rounded-3 py-2 small fw-semibold mb-3">
-        ✔ @TempData["Success"]
+    <div class="dj-alert dj-alert-success" role="status">
+        <i class="bi bi-check-circle"></i>
+        <span>@TempData["Success"]</span>
     </div>
 }
 
-<!-- TIÊU ĐỀ TRANG -->
-<div class="job-section-header mb-3 d-flex justify-content-between align-items-end flex-wrap gap-2">
+<!-- PAGE HEADER -->
+<div class="dj-page-header mb-3">
     <div>
-        <h2 class="fw-bold text-dark mb-0">Tin tuyển dụng</h2>
+        <h1 class="dj-page-title">Việc làm đang tuyển</h1>
+        <p class="dj-page-subtitle">Khám phá cơ hội nghề nghiệp mới nhất từ các doanh nghiệp đối tác</p>
     </div>
-    <span class="text-muted small fw-semibold">
-        Hiển thị <strong>@(Model != null ? Model.Count() : 0)</strong> / <strong>@totalItems</strong> việc làm
+    <span class="dj-badge dj-badge-neutral dj-tabular">
+        Hiển thị @(Model != null ? Model.Count() : 0) / @totalItems việc làm
     </span>
 </div>
 
-<!-- THANH TÌM KIẾM VÀ DROPDOWN NGÀNH NGHỀ -->
-<form method="get" action="@Url.Action("Index", "Jobs")" class="d-flex gap-2 mb-4 align-items-center">
+<!-- SEARCH & CATEGORY FILTER BAR -->
+<form method="get" action="@Url.Action("Index", "Jobs")" class="dj-search-bar" role="search">
     @if (!string.IsNullOrEmpty(selectedLoc))
     {
         <input type="hidden" name="location" value="@selectedLoc" />
     }
 
-    <input type="text"
-           name="search"
-           value="@searchKeyword"
-           placeholder="Tìm theo công việc, công ty, địa điểm..."
-           class="form-control rounded-3"
-           style="height: 44px; color: #1e293b; font-weight: 500; border: 1px solid #ced4da; font-size: 14.5px;" />
+    <div class="dj-search-input-wrap">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="text"
+               name="search"
+               value="@searchKeyword"
+               aria-label="Tìm kiếm việc làm"
+               placeholder="Tìm theo vị trí, công ty, địa điểm..."
+               class="form-control dj-input" />
+    </div>
 
     <select name="categoryId"
             onchange="this.form.submit()"
-            class="form-select rounded-3"
-            style="height: 44px; width: 230px; flex-shrink: 0; color: #334155; border: 1px solid #ced4da; font-size: 14.5px;">
+            aria-label="Lọc theo ngành nghề"
+            class="form-select dj-input dj-search-select">
         <option value="">Tất cả ngành nghề</option>
         @foreach (var cat in categories)
         {
@@ -77,123 +134,207 @@
         }
     </select>
 
-    <!-- Nút Tìm kiếm nền cam chữ trắng thương hiệu D-Jobs -->
-    <button type="submit"
-            class="btn text-white px-4 rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2"
-            style="height: 44px; background-color: #f7931e; border: none; white-space: nowrap; font-size: 14.5px; font-weight: 600; letter-spacing: 0.3px;">
-        <i class="bi bi-search text-white"></i>
+    <button type="submit" class="btn-dj btn-dj-primary">
+        <i class="bi bi-search"></i>
         <span>Tìm kiếm</span>
     </button>
 </form>
 
-<!-- LƯỚI CARD VIỆC LÀM 2 CỘT -->
-<div id="job-list-results">
+<!-- ACTIVE FILTER CHIPS -->
+@if (hasActiveFilters)
+{
+    <div class="dj-chips-bar" aria-label="Bộ lọc đang áp dụng">
+        @if (!string.IsNullOrWhiteSpace(searchKeyword))
+        {
+            <span class="dj-chip">
+                <span>Từ khóa: <strong>@searchKeyword</strong></span>
+                <a class="dj-chip-remove"
+                   href="@Url.Action("Index", "Jobs", new { categoryId = selectedCat, location = selectedLoc })"
+                   aria-label="Xóa bộ lọc từ khóa">
+                    <i class="bi bi-x"></i>
+                </a>
+            </span>
+        }
+        @if (selectedCat.HasValue && !string.IsNullOrEmpty(selectedCatName))
+        {
+            <span class="dj-chip">
+                <span>Ngành: <strong>@selectedCatName</strong></span>
+                <a class="dj-chip-remove"
+                   href="@Url.Action("Index", "Jobs", new { search = searchKeyword, location = selectedLoc })"
+                   aria-label="Xóa bộ lọc ngành nghề">
+                    <i class="bi bi-x"></i>
+                </a>
+            </span>
+        }
+        @if (!string.IsNullOrWhiteSpace(selectedLoc))
+        {
+            <span class="dj-chip">
+                <span>Địa điểm: <strong>@selectedLoc</strong></span>
+                <a class="dj-chip-remove"
+                   href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat })"
+                   aria-label="Xóa bộ lọc địa điểm">
+                    <i class="bi bi-x"></i>
+                </a>
+            </span>
+        }
+        <a href="@Url.Action("Index", "Jobs")" class="dj-chips-clear">Xóa tất cả</a>
+    </div>
+}
+
+<!-- JOB CARDS GRID -->
+<div id="job-list-results" class="dj-job-grid">
     @if (Model == null || !Model.Any())
     {
-        <div class="p-4 bg-white border rounded-3 text-muted col-12">
-            Không tìm thấy tin tuyển dụng nào phù hợp.
+        <div class="dj-card" style="grid-column: 1 / -1;">
+            <div class="dj-empty">
+                <div class="dj-empty-icon"><i class="bi bi-search"></i></div>
+                <h2 class="dj-empty-title">Không tìm thấy tin tuyển dụng phù hợp</h2>
+                <p class="dj-empty-desc">Thử thay đổi từ khóa, ngành nghề hoặc địa điểm để xem thêm cơ hội việc làm khác.</p>
+                @if (hasActiveFilters)
+                {
+                    <a href="@Url.Action("Index", "Jobs")" class="btn-dj btn-dj-secondary btn-dj-sm">
+                        Xem tất cả việc làm
+                    </a>
+                }
+            </div>
         </div>
     }
     else
     {
         foreach (var item in Model)
         {
-            <div class="job-card">
+            string compName = item.COMPANy != null ? item.COMPANy.CompanyName : "Đang cập nhật";
+            string compLogo = item.COMPANy != null ? NormalizeLogo(item.COMPANy.Logo_Url) : null;
+            string initials = GetInitials(compName);
+
+            <article class="dj-job-card">
                 <div>
-                    <div class="job-card-top">
-                        <h3 class="title">
-                            <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })">@item.Title</a>
-                        </h3>
-                        <span class="badge-open">@item.Status</span>
+                    <div class="dj-job-card-head">
+                        <div class="dj-logo-frame">
+                            @if (!string.IsNullOrEmpty(compLogo))
+                            {
+                                <img src="@compLogo" alt="@compName"
+                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+                                <span class="dj-monogram" style="display:none;">@initials</span>
+                            }
+                            else
+                            {
+                                <span class="dj-monogram">@initials</span>
+                            }
+                        </div>
+                        <div class="dj-job-card-head-main">
+                            <div class="dj-job-title-row">
+                                <h2 class="dj-job-title">
+                                    <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })">@item.Title</a>
+                                </h2>
+                                <span class="dj-badge dj-badge-success">
+                                    <span class="dj-badge-dot"></span>Đang mở
+                                </span>
+                            </div>
+                            <div class="dj-job-company-line">
+                                <span class="dj-job-company-name" title="@compName">@compName</span>
+                                <span class="dj-job-location">
+                                    <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                    <span class="text-truncate">@item.Location</span>
+                                </span>
+                            </div>
+                        </div>
                     </div>
 
-                    <div class="company d-flex align-items-center gap-2 mb-2">
-                        @if (item.COMPANy != null && !string.IsNullOrEmpty(item.COMPANy.Logo_Url))
-                        {
-                            <img src="@item.COMPANy.Logo_Url" alt="@item.COMPANy.CompanyName" style="width: 24px; height: 24px; object-fit: contain; border-radius: 4px;" />
-                        }
-                        <strong>@(item.COMPANy != null ? item.COMPANy.CompanyName : "Đang cập nhật")</strong>
-                        <span>• @item.Location</span>
-                    </div>
-
-                    <div class="salary">
+                    <div class="dj-job-salary">
                         @(string.IsNullOrEmpty(item.SalaryRange) ? "Thỏa thuận" : item.SalaryRange)
                     </div>
 
-                    <p class="desc">@item.Description</p>
+                    <p class="dj-job-desc">@item.Description</p>
                 </div>
 
                 <div>
-                    <div class="job-card-meta">
-                        <span class="badge-category">
+                    <div class="dj-job-meta-row">
+                        <span class="dj-badge dj-badge-neutral">
                             @(item.CATEGORy != null ? item.CATEGORy.CategoryName : "Chưa phân loại")
                         </span>
-                        <span class="deadline">
-                            Hạn nộp: @string.Format("{0:dd/MM/yyyy}", item.Deadline)
+                        <span class="dj-job-deadline">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            Hạn: @string.Format("{0:dd/MM/yyyy}", item.Deadline)
                         </span>
                     </div>
 
-                    <!-- Khu vực nút hành động: Ứng tuyển & Chi tiết việc làm -->
-                    <div class="job-card-actions">
+                    <div class="dj-job-actions">
                         @if (Session["UserId"] == null)
                         {
-                            <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = item.JobId }) })" class="btn-apply">
+                            <a href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Apply", "Applications", new { jobId = item.JobId }) })"
+                               class="btn-dj btn-dj-primary btn-dj-sm btn-apply">
                                 Ứng tuyển
                             </a>
                         }
                         else
                         {
-                            <a href="@Url.Action("Apply", "Applications", new { jobId = item.JobId })" class="btn-apply">
+                            <a href="@Url.Action("Apply", "Applications", new { jobId = item.JobId })"
+                               class="btn-dj btn-dj-primary btn-dj-sm btn-apply">
                                 Ứng tuyển
                             </a>
                         }
 
-                        <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })" class="btn-job-detail">
-                            <span>Chi tiết việc làm</span>
+                        <a href="@Url.Action("Details", "Jobs", new { id = item.JobId })"
+                           class="btn-dj btn-dj-secondary btn-dj-sm">
+                            Chi tiết
                         </a>
                     </div>
                 </div>
-            </div>
+            </article>
         }
     }
 </div>
 
-<!-- THANH PHÂN TRANG (PAGINATION) NÚT TRÒN MÀU CAM D-JOBS -->
+<!-- PAGINATION -->
 @if (totalPages > 1)
 {
-    <nav aria-label="Phân trang tin tuyển dụng" class="mt-3 mb-4">
-        <ul class="pagination justify-content-center align-items-center gap-2 mb-0">
-            <!-- Nút Trang trước (Tròn) -->
-            <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
-                <a class="page-link rounded-circle d-flex align-items-center justify-content-center border p-0"
-                   style="width: 38px; height: 38px; @(currentPage <= 1 ? "background-color: #f1f5f9; border-color: #e2e8f0; color: #cbd5e1;" : "background-color: #ffffff; border-color: #f7931e !important; color: #f7931e;")"
-                   href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat, location = selectedLoc, page = currentPage - 1 })"
-                   title="Trang trước">
-                    <i class="bi bi-chevron-left" style="font-size: 14px; -webkit-text-stroke: 0.5px;"></i>
-                </a>
+    <nav aria-label="Phân trang tin tuyển dụng" class="mt-3">
+        <ul class="dj-pagination">
+            <li class="dj-page-item @(currentPage <= 1 ? "disabled" : "")">
+                @if (currentPage <= 1)
+                {
+                    <span class="dj-page-link" aria-disabled="true" aria-label="Trang trước">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+                }
+                else
+                {
+                    <a class="dj-page-link"
+                       href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat, location = selectedLoc, page = currentPage - 1 })"
+                       aria-label="Trang trước">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                }
             </li>
 
-            <!-- Danh sách số trang (Tròn) -->
             @for (int i = 1; i <= totalPages; i++)
             {
                 bool isActive = (i == currentPage);
-                <li class="page-item @(isActive ? "active" : "")">
-                    <a class="page-link rounded-circle d-flex align-items-center justify-content-center fw-bold border p-0"
-                       style="width: 38px; height: 38px; font-size: 14px; @(isActive ? "background-color: #f7931e; border-color: #f7931e !important; color: #ffffff;" : "background-color: #ffffff; color: #1e293b;")"
+                <li class="dj-page-item @(isActive ? "active" : "")">
+                    <a class="dj-page-link"
+                       aria-current="@(isActive ? "page" : null)"
                        href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat, location = selectedLoc, page = i })">
                         @i
                     </a>
                 </li>
             }
 
-            <!-- Nút Trang sau (Tròn) -->
-            <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
-                <a class="page-link rounded-circle d-flex align-items-center justify-content-center border p-0"
-                   style="width: 38px; height: 38px; @(currentPage >= totalPages ? "background-color: #f1f5f9; border-color: #e2e8f0; color: #cbd5e1;" : "background-color: #ffffff; border-color: #f7931e !important; color: #f7931e;")"
-                   href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat, location = selectedLoc, page = currentPage + 1 })"
-                   title="Trang sau">
-                    <i class="bi bi-chevron-right" style="font-size: 14px; -webkit-text-stroke: 0.5px;"></i>
-                </a>
+            <li class="dj-page-item @(currentPage >= totalPages ? "disabled" : "")">
+                @if (currentPage >= totalPages)
+                {
+                    <span class="dj-page-link" aria-disabled="true" aria-label="Trang sau">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+                }
+                else
+                {
+                    <a class="dj-page-link"
+                       href="@Url.Action("Index", "Jobs", new { search = searchKeyword, categoryId = selectedCat, location = selectedLoc, page = currentPage + 1 })"
+                       aria-label="Trang sau">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                }
             </li>
         </ul>
     </nav>
