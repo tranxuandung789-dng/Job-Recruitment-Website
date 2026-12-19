@@ -126,8 +126,9 @@
 
     <!-- MAIN COMPANY CARD -->
     <div class="dj-card">
-        <div class="dj-card-header">
-            <div class="d-flex align-items-center gap-3 min-w-0">
+        <div class="dj-cover-band" aria-hidden="true"></div>
+        <div class="dj-cover-header">
+            <div class="d-flex align-items-end gap-3 flex-wrap min-w-0">
                 <div class="dj-logo-frame dj-logo-frame-xl">
                     @if (hasRealLogo)
                     {
@@ -140,9 +141,9 @@
                         <span class="dj-monogram" style="font-size: 18px;">@initials</span>
                     }
                 </div>
-                <div class="min-w-0">
+                <div class="dj-cover-header-info">
                     <span class="dj-badge dj-badge-neutral mb-1">Đối tác tuyển dụng chính thức</span>
-                    <h2 class="fw-semibold mb-0" style="font-size: 19px; color: var(--text-primary);">@Model.CompanyName</h2>
+                    <h2 class="dj-section-title mb-0">@Model.CompanyName</h2>
                 </div>
             </div>
         </div>

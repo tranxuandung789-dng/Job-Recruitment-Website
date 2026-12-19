@@ -59,15 +59,16 @@
 
     <!-- PROFILE CARD -->
     <div class="dj-card">
-        <div class="dj-card-header">
-            <div class="d-flex align-items-center gap-3">
+        <div class="dj-cover-band" aria-hidden="true"></div>
+        <div class="dj-cover-header">
+            <div class="d-flex align-items-end gap-3 flex-wrap min-w-0">
                 <div class="dj-monogram-dark" aria-hidden="true">@avatarLetter</div>
-                <div>
-                    <div class="fw-semibold" style="font-size: 18px; color: var(--text-primary); line-height: 1.3;">
+                <div class="dj-cover-header-info">
+                    <div class="fw-semibold" style="font-size: 20px; color: var(--text-primary); line-height: 1.25;">
                         @(fullName.Length > 0 ? fullName : "Người dùng")
                     </div>
                     <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
-                        <span class="dj-badge dj-badge-neutral">@roleDisplay</span>
+                        <span class="dj-badge dj-badge-info">@roleDisplay</span>
                         <span class="dj-id-tag">Mã TK: #@(Model != null ? Model.UserId : 0)</span>
                         <span class="dj-badge dj-badge-success">
                             <span class="dj-badge-dot"></span>Đang hoạt động

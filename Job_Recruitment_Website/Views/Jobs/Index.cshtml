@@ -77,6 +77,94 @@
     }
 }
 
+<!-- HERO DISCOVERY BAND (Light Warm-Sand Editorial Style) -->
+@section BrowseHero {
+    <section class="dj-hero-band @(hasActiveFilters ? "is-compact" : "")" aria-label="Khám phá việc làm">
+        <div class="dj-container">
+            @if (!hasActiveFilters)
+            {
+                <div class="dj-hero-grid">
+                    <div>
+                        <span class="dj-hero-eyebrow dj-hero-stagger-1">Cộng đồng nghề nghiệp D-JOBS</span>
+                        <h1 class="dj-hero-title dj-hero-stagger-2">Tìm kiếm cơ hội nghề nghiệp tiếp theo của bạn</h1>
+                        <p class="dj-hero-subtitle dj-hero-stagger-3">Kết nối trực tiếp với các doanh nghiệp uy tín đang tuyển dụng trên toàn quốc.</p>
+
+                        @if (categories.Any())
+                        {
+                            <div class="dj-hero-stagger-4">
+                                <div class="dj-hero-pills-label">Ngành nghề phổ biến</div>
+                                <div class="dj-hero-pills">
+                                    @foreach (var cat in categories.Take(6))
+                                    {
+                                        <a href="@Url.Action("Index", "Jobs", new { categoryId = cat.CategoryId })" class="dj-hero-pill">
+                                            @cat.CategoryName
+                                        </a>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="dj-hero-visual dj-hero-stagger-5 d-none d-lg-flex" aria-hidden="true">
+                        <svg viewBox="0 0 380 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Warm editorial backdrop circles -->
+                            <circle cx="205" cy="130" r="108" fill="#FFFFFF" fill-opacity="0.72" />
+                            <circle class="dj-float-alt" cx="285" cy="64" r="28" fill="#C84B28" fill-opacity="0.14" />
+                            <circle class="dj-float-slow" cx="96" cy="196" r="22" fill="#4B6373" fill-opacity="0.16" />
+                            <!-- Connection paths -->
+                            <path d="M112 94L202 128L276 86" stroke="#4B6373" stroke-width="2" stroke-dasharray="4 4" />
+                            <path d="M202 128L270 184" stroke="#1155B8" stroke-width="2" />
+                            <path d="M132 182L202 128" stroke="#C84B28" stroke-width="1.8" stroke-opacity="0.55" />
+                            <!-- Job card tile with single-accent D-Briefcase mark -->
+                            <rect x="134" y="88" width="144" height="84" rx="8" fill="#FFFFFF" stroke="#D8DCE0" stroke-width="1.5" />
+                            <g transform="translate(148, 102) scale(0.88)">
+                                <path d="M10.5 9V6.5C10.5 5.4 11.4 4.5 12.5 4.5H18.5C19.6 4.5 20.5 5.4 20.5 6.5V9" stroke="#1155B8" stroke-width="2.5" stroke-linecap="round" />
+                                <path d="M6 9H20C26.075 9 31 13.925 31 20C31 26.075 26.075 31 20 31H6C4.895 31 4 30.105 4 29V11C4 9.895 4.895 9 6 9Z" fill="#1155B8" />
+                                <path d="M10 14.2H19.5C22.7 14.2 25.3 16.8 25.3 20C25.3 23.2 22.7 25.8 19.5 25.8H10V14.2Z" fill="#FFFFFF" />
+                                <rect x="12.9" y="10.4" width="5.2" height="2.4" rx="1.2" fill="#C84B28" />
+                            </g>
+                            <rect x="188" y="108" width="72" height="8" rx="4" fill="#1155B8" />
+                            <rect x="188" y="122" width="52" height="6" rx="3" fill="#4B6373" fill-opacity="0.55" />
+                            <rect x="150" y="148" width="48" height="12" rx="6" fill="#1155B8" />
+                            <rect x="206" y="148" width="54" height="12" rx="6" fill="#EFF1F4" stroke="#4B6373" stroke-width="1" />
+                            <!-- Satellite nodes -->
+                            <g class="dj-float-slow">
+                                <circle cx="112" cy="94" r="18" fill="#4B6373" />
+                                <circle cx="112" cy="89" r="5" fill="#FFFFFF" />
+                                <path d="M102 103C102 98.5 106.5 96 112 96C117.5 96 122 98.5 122 103" fill="#FFFFFF" />
+                            </g>
+                            <g class="dj-float-alt">
+                                <circle cx="276" cy="86" r="18" fill="#C84B28" />
+                                <rect x="268" y="80" width="16" height="12" rx="1" stroke="#FFFFFF" stroke-width="1.8" />
+                                <path d="M272 80V78C272 77 273 76 274 76H278C279 76 280 77 280 78V80" stroke="#FFFFFF" stroke-width="1.8" />
+                            </g>
+                            <g class="dj-float-slow">
+                                <circle cx="270" cy="184" r="16" fill="#1155B8" />
+                                <path d="M263 184L268 189L278 179" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                            </g>
+                            <g class="dj-float-alt">
+                                <circle cx="132" cy="182" r="14" fill="#EAE6DF" stroke="#4B6373" stroke-width="2" />
+                                <circle cx="132" cy="182" r="4.5" fill="#C84B28" />
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="d-flex align-items-end justify-content-between flex-wrap gap-3">
+                    <div>
+                        <span class="dj-hero-eyebrow">Kết quả lọc việc làm</span>
+                        <h1 class="dj-hero-title">Việc làm phù hợp</h1>
+                        <p class="dj-page-subtitle mb-0">Đang hiển thị @(Model != null ? Model.Count() : 0) trong tổng số @totalItems việc làm khớp bộ lọc hiện tại</p>
+                    </div>
+                    <a href="@Url.Action("Index", "Jobs")" class="btn-dj btn-dj-secondary btn-dj-sm">Xóa tất cả bộ lọc</a>
+                </div>
+            }
+        </div>
+    </section>
+}
+
 <!-- ALERTS -->
 @if (TempData["Error"] != null)
 {
@@ -93,11 +181,11 @@
     </div>
 }
 
-<!-- PAGE HEADER -->
+<!-- SECTION HEADER (Strictly h2 so hero holds the sole h1) -->
 <div class="dj-page-header mb-3">
     <div>
-        <h1 class="dj-page-title">Việc làm đang tuyển</h1>
-        <p class="dj-page-subtitle">Khám phá cơ hội nghề nghiệp mới nhất từ các doanh nghiệp đối tác</p>
+        <h2 class="dj-section-title mb-1">Việc làm đang tuyển</h2>
+        <p class="small mb-0" style="color: var(--text-muted);">Cơ hội nghề nghiệp mới nhất từ các doanh nghiệp đối tác</p>
     </div>
     <span class="dj-badge dj-badge-neutral dj-tabular">
         Hiển thị @(Model != null ? Model.Count() : 0) / @totalItems việc làm

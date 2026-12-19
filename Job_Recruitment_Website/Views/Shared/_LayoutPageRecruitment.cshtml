@@ -114,58 +114,58 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewBag.Title - D-JOBS</title>
-
-    <!-- Typography: Inter (Vietnamese supported) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M10.5 9V6.5C10.5 5.4 11.4 4.5 12.5 4.5H18.5C19.6 4.5 20.5 5.4 20.5 6.5V9' stroke='%231155B8' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M6 9H20C26.075 9 31 13.925 31 20C31 26.075 26.075 31 20 31H6C4.895 31 4 30.105 4 29V11C4 9.895 4.895 9 6 9Z' fill='%231155B8'/%3E%3Cpath d='M10 14.2H19.5C22.7 14.2 25.3 16.8 25.3 20C25.3 23.2 22.7 25.8 19.5 25.8H10V14.2Z' fill='%23FFFFFF'/%3E%3Crect x='12.9' y='10.4' width='5.2' height='2.4' rx='1.2' fill='%23C84B28'/%3E%3C/svg%3E" />
 
     <!-- Bootstrap 5.3.2 & Bootstrap Icons 1.11.3 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
 
-    <!-- D-JOBS Neutral Design System -->
-    <link href="@Url.Content("~/Content/StyleLayoutRecruitment.css?v=201")" rel="stylesheet" />
+    <!-- D-JOBS Refined LinkedIn-Style Design System -->
+    <link href="@Url.Content("~/Content/StyleLayoutRecruitment.css?v=304")" rel="stylesheet" />
 </head>
 <body data-user-role="@currentRole" class="dj-mode-@layoutMode">
     <a href="#main-content" class="visually-hidden-focusable dj-skip-link">Chuyển đến nội dung chính</a>
 
-    <!-- HEADER (64px sticky white bar) -->
+    <!-- HEADER (80px sticky white bar, always-visible navigation) -->
     <header class="dj-header">
-        <nav class="navbar navbar-expand-lg" aria-label="Điều hướng chính">
-            <div class="dj-container d-flex flex-wrap align-items-center justify-content-between">
-                <!-- Minimalist Brand Mark -->
+        <nav aria-label="Điều hướng chính">
+            <div class="dj-container dj-header-inner">
+                <!-- Brand Mark -->
                 <a class="dj-brand" href="@Url.Action("Index", "Jobs")" aria-label="D-JOBS Trang chủ">
                     <span class="dj-brand-mark" aria-hidden="true">
-                        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <rect width="28" height="28" rx="7" fill="#0F172A" />
-                            <path d="M9 8.5H13.8C17.05 8.5 19.25 10.62 19.25 14C19.25 17.38 17.05 19.5 13.8 19.5H9V8.5ZM11.6 10.8V17.2H13.65C15.52 17.2 16.62 15.98 16.62 14C16.62 12.02 15.52 10.8 13.65 10.8H11.6Z" fill="#FFFFFF" />
+                        <svg class="dj-logo-svg" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path class="dj-logo-handle" d="M10.5 9V6.5C10.5 5.4 11.4 4.5 12.5 4.5H18.5C19.6 4.5 20.5 5.4 20.5 6.5V9" stroke="#1155B8" stroke-width="2.5" stroke-linecap="round" />
+                            <path d="M6 9H20C26.075 9 31 13.925 31 20C31 26.075 26.075 31 20 31H6C4.895 31 4 30.105 4 29V11C4 9.895 4.895 9 6 9Z" fill="#1155B8" />
+                            <path d="M10 14.2H19.5C22.7 14.2 25.3 16.8 25.3 20C25.3 23.2 22.7 25.8 19.5 25.8H10V14.2Z" fill="#FFFFFF" />
+                            <rect class="dj-logo-clasp" x="12.9" y="10.4" width="5.2" height="2.4" rx="1.2" fill="#C84B28" />
                         </svg>
                     </span>
                     <span>D-JOBS</span>
                 </a>
 
-                <!-- Mobile Toggler -->
-                <button class="dj-nav-toggler d-lg-none" type="button"
-                        data-bs-toggle="collapse" data-bs-target="#djMainNav"
-                        aria-controls="djMainNav" aria-expanded="false" aria-label="Mở menu điều hướng">
-                    <i class="bi bi-list fs-5"></i>
-                </button>
-
-                <!-- Collapsible Nav + Auth -->
-                <div class="collapse navbar-collapse" id="djMainNav">
-                    <ul class="dj-nav-list mx-lg-auto">
+                <!-- Always-Visible Navigation Strip -->
+                <div class="dj-nav-strip">
+                    <ul class="dj-nav-list">
                         <li>
                             <a class="dj-nav-link @(currentController == "Jobs" && (currentAction == "Index" || currentAction == "Details") ? "is-active" : "")"
-                               href="@Url.Action("Index", "Jobs")">Việc làm</a>
+                               href="@Url.Action("Index", "Jobs")">
+                                <i class="bi bi-briefcase-fill" aria-hidden="true"></i>
+                                <span class="dj-nav-label">Việc làm</span>
+                            </a>
                         </li>
                         <li>
                             <a class="dj-nav-link @(currentController.Equals("Companies", StringComparison.OrdinalIgnoreCase) && currentAction != "MyCompany" && currentAction != "Create" && currentAction != "Edit" ? "is-active" : "")"
-                               href="@Url.Action("Index", "Companies")">Công ty</a>
+                               href="@Url.Action("Index", "Companies")">
+                                <i class="bi bi-buildings" aria-hidden="true"></i>
+                                <span class="dj-nav-label">Công ty</span>
+                            </a>
                         </li>
                         <li>
                             <a class="dj-nav-link @(currentController.Equals("Categories", StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
-                               href="@Url.Action("Index", "CATEGORies")">Ngành nghề</a>
+                               href="@Url.Action("Index", "CATEGORies")">
+                                <i class="bi bi-grid" aria-hidden="true"></i>
+                                <span class="dj-nav-label">Ngành nghề</span>
+                            </a>
                         </li>
 
                         @if (!isRecruiter && !isAdmin)
@@ -174,29 +174,41 @@
                                 @if (!isLoggedIn)
                                 {
                                     <a class="dj-nav-link"
-                                       href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Profile", "Account") })">Hồ sơ ứng viên</a>
+                                       href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Profile", "Account") })">
+                                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                                        <span class="dj-nav-label">Hồ sơ ứng viên</span>
+                                    </a>
                                 }
                                 else
                                 {
                                     <a class="dj-nav-link @(currentController == "Account" && currentAction == "Profile" ? "is-active" : "")"
-                                       href="@Url.Action("Profile", "Account")">Hồ sơ ứng viên</a>
+                                       href="@Url.Action("Profile", "Account")">
+                                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                                        <span class="dj-nav-label">Hồ sơ ứng viên</span>
+                                    </a>
                                 }
                             </li>
                             <li>
                                 @if (!isLoggedIn)
                                 {
                                     <a class="dj-nav-link"
-                                       href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("MyApplications", "Applications") })">Đơn ứng tuyển</a>
+                                       href="@Url.Action("Login", "Account", new { returnUrl = Url.Action("MyApplications", "Applications") })">
+                                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                                        <span class="dj-nav-label">Đơn ứng tuyển</span>
+                                    </a>
                                 }
                                 else
                                 {
                                     <a class="dj-nav-link @(currentController == "Applications" ? "is-active" : "")"
                                        href="@Url.Action("MyApplications", "Applications")">
-                                        <span>Đơn ứng tuyển</span>
-                                        @if (myAppCount > 0)
-                                        {
-                                            <span class="dj-nav-count">@myAppCount</span>
-                                        }
+                                        <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+                                        <span class="dj-nav-label">
+                                            <span>Đơn ứng tuyển</span>
+                                            @if (myAppCount > 0)
+                                            {
+                                                <span class="dj-nav-count">@myAppCount</span>
+                                            }
+                                        </span>
                                     </a>
                                 }
                             </li>
@@ -205,93 +217,102 @@
                         {
                             <li>
                                 <a class="dj-nav-link @((currentController == "Jobs" && (currentAction == "MyJobs" || currentAction == "Create" || currentAction == "Edit")) || (currentController == "Applications" && currentAction == "Candidates") ? "is-active" : "")"
-                                   href="@Url.Action("MyJobs", "Jobs")">Quản lý tin đăng</a>
+                                   href="@Url.Action("MyJobs", "Jobs")">
+                                    <i class="bi bi-kanban" aria-hidden="true"></i>
+                                    <span class="dj-nav-label">Quản lý tin đăng</span>
+                                </a>
                             </li>
                             <li>
                                 <a class="dj-nav-link @(currentController.Equals("Companies", StringComparison.OrdinalIgnoreCase) && (currentAction == "MyCompany" || currentAction == "Create" || currentAction == "Edit") ? "is-active" : "")"
-                                   href="@Url.Action("MyCompany", "Companies")">Công ty của tôi</a>
+                                   href="@Url.Action("MyCompany", "Companies")">
+                                    <i class="bi bi-building-gear" aria-hidden="true"></i>
+                                    <span class="dj-nav-label">Công ty của tôi</span>
+                                </a>
                             </li>
                         }
                         else if (isAdmin)
                         {
                             <li>
                                 <a class="dj-nav-link @(currentController == "Admin" ? "is-active" : "")"
-                                   href="@Url.Action("Index", "Admin")">Quản trị</a>
+                                   href="@Url.Action("Index", "Admin")">
+                                    <i class="bi bi-sliders" aria-hidden="true"></i>
+                                    <span class="dj-nav-label">Quản trị</span>
+                                </a>
                             </li>
                         }
                     </ul>
+                </div>
 
-                    <!-- Auth / User Menu -->
-                    <div class="dj-auth-group">
-                        @if (isLoggedIn)
-                        {
-                            <div class="dropdown">
-                                <button class="dj-user-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu tài khoản">
-                                    <span class="dj-user-avatar" aria-hidden="true">@userInitial</span>
-                                    <span class="dj-user-name">@userFullName</span>
-                                    <i class="bi bi-chevron-down small text-muted" aria-hidden="true"></i>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end dj-dropdown-menu">
-                                    <li class="dj-dropdown-header">
-                                        <div class="fw-semibold text-truncate" style="color: var(--text-primary); font-size: 13.5px;">@userFullName</div>
-                                        <div class="small" style="color: var(--text-muted); font-size: 12px;">@roleDisplay</div>
-                                    </li>
-                                    <li><hr class="dropdown-divider my-1" /></li>
+                <!-- Auth / User Menu -->
+                <div class="dj-auth-group">
+                    @if (isLoggedIn)
+                    {
+                        <div class="dropdown">
+                            <button class="dj-user-trigger" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu tài khoản">
+                                <span class="dj-user-avatar" aria-hidden="true">@userInitial</span>
+                                <span class="dj-user-name">@userFullName</span>
+                                <i class="bi bi-chevron-down small text-muted" aria-hidden="true"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end dj-dropdown-menu">
+                                <li class="dj-dropdown-header">
+                                    <div class="dj-dropdown-title text-truncate">@userFullName</div>
+                                    <div class="dj-dropdown-role">@roleDisplay</div>
+                                </li>
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <a class="dropdown-item" href="@Url.Action("Profile", "Account")">
+                                        <i class="bi bi-person"></i>
+                                        <span>@(isRecruiter || isAdmin ? "Hồ sơ cá nhân" : "Hồ sơ ứng viên")</span>
+                                    </a>
+                                </li>
+                                @if (isRecruiter)
+                                {
                                     <li>
-                                        <a class="dropdown-item" href="@Url.Action("Profile", "Account")">
-                                            <i class="bi bi-person"></i>
-                                            <span>@(isRecruiter || isAdmin ? "Hồ sơ cá nhân" : "Hồ sơ ứng viên")</span>
+                                        <a class="dropdown-item" href="@Url.Action("MyJobs", "Jobs")">
+                                            <i class="bi bi-briefcase"></i>
+                                            <span>Quản lý tin đăng</span>
                                         </a>
                                     </li>
-                                    @if (isRecruiter)
-                                    {
-                                        <li>
-                                            <a class="dropdown-item" href="@Url.Action("MyJobs", "Jobs")">
-                                                <i class="bi bi-briefcase"></i>
-                                                <span>Quản lý tin đăng</span>
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" href="@Url.Action("MyCompany", "Companies")">
-                                                <i class="bi bi-building"></i>
-                                                <span>Công ty của tôi</span>
-                                            </a>
-                                        </li>
-                                    }
-                                    else if (isAdmin)
-                                    {
-                                        <li>
-                                            <a class="dropdown-item" href="@Url.Action("Index", "Admin")">
-                                                <i class="bi bi-sliders"></i>
-                                                <span>Bảng điều khiển Admin</span>
-                                            </a>
-                                        </li>
-                                    }
-                                    else
-                                    {
-                                        <li>
-                                            <a class="dropdown-item" href="@Url.Action("MyApplications", "Applications")">
-                                                <i class="bi bi-file-earmark-check"></i>
-                                                <span>Đơn ứng tuyển (@myAppCount)</span>
-                                            </a>
-                                        </li>
-                                    }
-                                    <li><hr class="dropdown-divider my-1" /></li>
                                     <li>
-                                        <a class="dropdown-item dj-dropdown-danger" href="@Url.Action("Logout", "Account")">
-                                            <i class="bi bi-box-arrow-right"></i>
-                                            <span>Đăng xuất</span>
+                                        <a class="dropdown-item" href="@Url.Action("MyCompany", "Companies")">
+                                            <i class="bi bi-building"></i>
+                                            <span>Công ty của tôi</span>
                                         </a>
                                     </li>
-                                </ul>
-                            </div>
-                        }
-                        else
-                        {
-                            <a class="btn-dj btn-dj-ghost btn-dj-sm" href="@Url.Action("Login", "Account")">Đăng nhập</a>
-                            <a class="btn-dj btn-dj-primary btn-dj-sm" href="@Url.Action("Register", "Account")">Đăng ký</a>
-                        }
-                    </div>
+                                }
+                                else if (isAdmin)
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="@Url.Action("Index", "Admin")">
+                                            <i class="bi bi-sliders"></i>
+                                            <span>Bảng điều khiển Admin</span>
+                                        </a>
+                                    </li>
+                                }
+                                else
+                                {
+                                    <li>
+                                        <a class="dropdown-item" href="@Url.Action("MyApplications", "Applications")">
+                                            <i class="bi bi-file-earmark-check"></i>
+                                            <span>Đơn ứng tuyển (@myAppCount)</span>
+                                        </a>
+                                    </li>
+                                }
+                                <li><hr class="dropdown-divider my-1" /></li>
+                                <li>
+                                    <a class="dropdown-item dj-dropdown-danger" href="@Url.Action("Logout", "Account")">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span>Đăng xuất</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn-dj btn-dj-ghost btn-dj-sm" href="@Url.Action("Register", "Account")">Đăng ký</a>
+                        <a class="btn-dj btn-dj-brand-outline btn-dj-sm" href="@Url.Action("Login", "Account")">Đăng nhập</a>
+                    }
                 </div>
             </div>
         </nav>
@@ -299,6 +320,7 @@
 
     <!-- MAIN CONTENT (Adaptive 3-Mode Layout) -->
     <main id="main-content" class="dj-main">
+        @RenderSection("BrowseHero", required: false)
         @if (layoutMode == "browse")
         {
             <div class="dj-container dj-browse-shell">
@@ -320,49 +342,100 @@
                 </div>
 
                 <div class="dj-browse-grid">
-                    <!-- Left Filter Sidebar (Browse mode only) -->
+                    <!-- Left Filter Sidebar (Distinct D-JOBS Editorial Rail) -->
                     <aside id="djFilterPanel" class="dj-sidebar" aria-label="Bộ lọc việc làm">
                         <div class="dj-sidebar-card">
-                            <div class="dj-filter-group" data-aside-pager="categories" data-page-size="5">
-                                <h2 class="dj-filter-title">Ngành nghề</h2>
-                                <a href="@Url.Action("Index", "Jobs", new { location = selectedLoc })"
-                                   class="dj-filter-item @(selectedCat == null ? "is-active" : "")">
-                                    <span>Tất cả ngành nghề</span>
-                                    <span class="dj-filter-count">@totalOpenJobs</span>
-                                </a>
-                                <div class="aside-paged-list">
-                                    @foreach (var cat in categories)
-                                    {
-                                        <a href="@Url.Action("Index", "Jobs", new { categoryId = cat.Key.CategoryId, location = selectedLoc })"
-                                           class="dj-filter-item aside-paged-item @(selectedCat == cat.Key.CategoryId ? "is-active" : "")">
-                                            <span class="text-truncate">@cat.Key.CategoryName</span>
-                                            <span class="dj-filter-count">@cat.Value</span>
-                                        </a>
-                                    }
-                                </div>
+                            <div class="dj-sidebar-head">
+                                <span class="dj-sidebar-head-title">
+                                    <span class="dj-sidebar-badge-icon" aria-hidden="true">
+                                        <i class="bi bi-sliders2"></i>
+                                    </span>
+                                    <span>Bộ lọc việc làm</span>
+                                </span>
+                                @if (activeFilterCount > 0)
+                                {
+                                    <a href="@Url.Action("Index", "Jobs")" class="dj-sidebar-reset">Đặt lại (@activeFilterCount)</a>
+                                }
+                                else
+                                {
+                                    <span class="dj-sidebar-total dj-tabular">@totalOpenJobs tin</span>
+                                }
                             </div>
 
-                            <div class="dj-filter-group" data-aside-pager="locations" data-page-size="5">
-                                <h2 class="dj-filter-title">Địa điểm</h2>
-                                <a href="@Url.Action("Index", "Jobs", new { categoryId = selectedCat })"
-                                   class="dj-filter-item @(string.IsNullOrEmpty(selectedLoc) ? "is-active" : "")">
-                                    <span>Tất cả địa điểm</span>
-                                    <span class="dj-filter-count">@totalOpenJobs</span>
-                                </a>
-                                <div class="aside-paged-list">
-                                    @foreach (var loc in locations)
-                                    {
-                                        string locParam = loc.Key == "TP. Hồ Chí Minh" ? "Hồ Chí Minh" : loc.Key;
-                                        bool isLocActive = !string.IsNullOrEmpty(selectedLoc) &&
-                                                           (selectedLoc.Equals(locParam, StringComparison.OrdinalIgnoreCase) ||
-                                                            selectedLoc.Equals(loc.Key, StringComparison.OrdinalIgnoreCase));
+                            <div class="dj-sidebar-body">
+                                <div class="dj-filter-group" data-aside-pager="categories" data-page-size="5" data-filter-accordion="open">
+                                    <button type="button" class="dj-filter-toggle" aria-expanded="true" aria-controls="djFilterGroupCat">
+                                        <span class="dj-filter-toggle-label">
+                                            <i class="bi bi-briefcase" aria-hidden="true"></i>
+                                            <span>Ngành nghề</span>
+                                        </span>
+                                        <i class="bi bi-chevron-down dj-filter-chevron" aria-hidden="true"></i>
+                                    </button>
+                                    <div id="djFilterGroupCat" class="dj-filter-body">
+                                        <div class="dj-filter-body-inner">
+                                            <a href="@Url.Action("Index", "Jobs", new { location = selectedLoc })"
+                                               class="dj-filter-item @(selectedCat == null ? "is-active" : "")">
+                                                <span class="dj-filter-item-main">
+                                                    <span class="dj-filter-dot" aria-hidden="true"></span>
+                                                    <span>Tất cả ngành nghề</span>
+                                                </span>
+                                                <span class="dj-filter-count">@totalOpenJobs</span>
+                                            </a>
+                                            <div class="aside-paged-list">
+                                                @foreach (var cat in categories)
+                                                {
+                                                    <a href="@Url.Action("Index", "Jobs", new { categoryId = cat.Key.CategoryId, location = selectedLoc })"
+                                                       class="dj-filter-item aside-paged-item @(selectedCat == cat.Key.CategoryId ? "is-active" : "")">
+                                                        <span class="dj-filter-item-main">
+                                                            <span class="dj-filter-dot" aria-hidden="true"></span>
+                                                            <span class="text-truncate">@cat.Key.CategoryName</span>
+                                                        </span>
+                                                        <span class="dj-filter-count">@cat.Value</span>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
 
-                                        <a href="@Url.Action("Index", "Jobs", new { location = locParam, categoryId = selectedCat })"
-                                           class="dj-filter-item aside-paged-item @(isLocActive ? "is-active" : "")">
-                                            <span class="text-truncate">@loc.Key</span>
-                                            <span class="dj-filter-count">@loc.Value</span>
-                                        </a>
-                                    }
+                                <div class="dj-filter-group" data-aside-pager="locations" data-page-size="5" data-filter-accordion="open">
+                                    <button type="button" class="dj-filter-toggle" aria-expanded="true" aria-controls="djFilterGroupLoc">
+                                        <span class="dj-filter-toggle-label">
+                                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                            <span>Địa điểm</span>
+                                        </span>
+                                        <i class="bi bi-chevron-down dj-filter-chevron" aria-hidden="true"></i>
+                                    </button>
+                                    <div id="djFilterGroupLoc" class="dj-filter-body">
+                                        <div class="dj-filter-body-inner">
+                                            <a href="@Url.Action("Index", "Jobs", new { categoryId = selectedCat })"
+                                               class="dj-filter-item @(string.IsNullOrEmpty(selectedLoc) ? "is-active" : "")">
+                                                <span class="dj-filter-item-main">
+                                                    <span class="dj-filter-dot" aria-hidden="true"></span>
+                                                    <span>Tất cả địa điểm</span>
+                                                </span>
+                                                <span class="dj-filter-count">@totalOpenJobs</span>
+                                            </a>
+                                            <div class="aside-paged-list">
+                                                @foreach (var loc in locations)
+                                                {
+                                                    string locParam = loc.Key == "TP. Hồ Chí Minh" ? "Hồ Chí Minh" : loc.Key;
+                                                    bool isLocActive = !string.IsNullOrEmpty(selectedLoc) &&
+                                                                       (selectedLoc.Equals(locParam, StringComparison.OrdinalIgnoreCase) ||
+                                                                        selectedLoc.Equals(loc.Key, StringComparison.OrdinalIgnoreCase));
+
+                                                    <a href="@Url.Action("Index", "Jobs", new { location = locParam, categoryId = selectedCat })"
+                                                       class="dj-filter-item aside-paged-item @(isLocActive ? "is-active" : "")">
+                                                        <span class="dj-filter-item-main">
+                                                            <span class="dj-filter-dot" aria-hidden="true"></span>
+                                                            <span class="text-truncate">@loc.Key</span>
+                                                        </span>
+                                                        <span class="dj-filter-count">@loc.Value</span>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -406,10 +479,12 @@
                 <div class="row gy-4">
                     <div class="col-lg-4 col-md-6 pe-lg-4">
                         <div class="dj-brand mb-2">
-                            <span class="dj-brand-mark" aria-hidden="true">
-                                <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <rect width="28" height="28" rx="7" fill="#0F172A" />
-                                    <path d="M9 8.5H13.8C17.05 8.5 19.25 10.62 19.25 14C19.25 17.38 17.05 19.5 13.8 19.5H9V8.5ZM11.6 10.8V17.2H13.65C15.52 17.2 16.62 15.98 16.62 14C16.62 12.02 15.52 10.8 13.65 10.8H11.6Z" fill="#FFFFFF" />
+                            <span class="dj-brand-mark dj-brand-mark-sm" aria-hidden="true">
+                                <svg class="dj-logo-svg" width="30" height="30" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path class="dj-logo-handle" d="M10.5 9V6.5C10.5 5.4 11.4 4.5 12.5 4.5H18.5C19.6 4.5 20.5 5.4 20.5 6.5V9" stroke="#1155B8" stroke-width="2.5" stroke-linecap="round" />
+                                    <path d="M6 9H20C26.075 9 31 13.925 31 20C31 26.075 26.075 31 20 31H6C4.895 31 4 30.105 4 29V11C4 9.895 4.895 9 6 9Z" fill="#1155B8" />
+                                    <path d="M10 14.2H19.5C22.7 14.2 25.3 16.8 25.3 20C25.3 23.2 22.7 25.8 19.5 25.8H10V14.2Z" fill="#FFFFFF" />
+                                    <rect class="dj-logo-clasp" x="12.9" y="10.4" width="5.2" height="2.4" rx="1.2" fill="#C84B28" />
                                 </svg>
                             </span>
                             <span>D-JOBS</span>
@@ -509,7 +584,7 @@
     }
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="@Url.Content("~/Scripts/recruitment.js?v=201")"></script>
+    <script src="@Url.Content("~/Scripts/recruitment.js?v=304")"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

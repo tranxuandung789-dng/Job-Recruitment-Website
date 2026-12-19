@@ -15,8 +15,8 @@ document.addEventListener("DOMContentLoaded", function () {
         '        <div id="djobsModalIcon" class="dj-modal-icon">' +
         '          <i class="bi bi-question-lg"></i>' +
         '        </div>' +
-        '        <h5 id="djobsModalTitle" class="fw-semibold mb-2" style="color: var(--text-primary); font-size: 17px;">Xác nhận thao tác</h5>' +
-        '        <p id="djobsModalMessage" class="mb-4" style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; white-space: pre-line; overflow-wrap: anywhere;"></p>' +
+        '        <h5 id="djobsModalTitle" class="dj-modal-title mb-2">Xác nhận thao tác</h5>' +
+        '        <p id="djobsModalMessage" class="dj-modal-message mb-4"></p>' +
         '        <div class="d-flex justify-content-center gap-2">' +
         '          <button type="button" id="djobsModalCancel" class="btn-dj btn-dj-secondary btn-dj-sm" data-bs-dismiss="modal">Hủy bỏ</button>' +
         '          <button type="button" id="djobsModalConfirm" class="btn-dj btn-dj-primary btn-dj-sm">Đồng ý</button>' +
@@ -97,8 +97,22 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // =========================================================================
-    // 2. SIDEBAR FILTER PAGINATION (5 items / page, neutral controls)
+    // 2. SIDEBAR FILTER ACCORDION & ANIMATED PAGINATION (5 items / page)
     // =========================================================================
+    var prefersReducedMotionGlobal = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var accordionBtns = document.querySelectorAll('.dj-filter-toggle');
+    accordionBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var group = btn.closest('.dj-filter-group');
+            if (!group) return;
+            var isOpen = group.getAttribute('data-filter-accordion') !== 'closed';
+            var nextState = isOpen ? 'closed' : 'open';
+            group.setAttribute('data-filter-accordion', nextState);
+            btn.setAttribute('aria-expanded', nextState === 'open' ? 'true' : 'false');
+        });
+    });
+
     var pagerGroups = document.querySelectorAll('[data-aside-pager]');
     pagerGroups.forEach(function (group) {
         var pageSize = parseInt(group.getAttribute('data-page-size') || '5', 10);
@@ -115,10 +129,18 @@ document.addEventListener("DOMContentLoaded", function () {
             currentPage = Math.floor(activeIndex / pageSize) + 1;
         }
 
+        var dotsHtml = '';
+        for (var p = 1; p <= totalPages; p++) {
+            dotsHtml += '<button type="button" class="dj-pager-dot" data-page="' + p + '" aria-label="Trang ' + p + '"></button>';
+        }
+
         var navBar = document.createElement('div');
         navBar.className = 'dj-pager-bar';
         navBar.innerHTML = '' +
-            '<span class="dj-pager-indicator">1/' + totalPages + '</span>' +
+            '<div class="dj-pager-meta">' +
+            '  <div class="dj-pager-dots" role="tablist" aria-label="Chọn trang">' + dotsHtml + '</div>' +
+            '  <span class="dj-pager-indicator">1/' + totalPages + '</span>' +
+            '</div>' +
             '<div class="dj-pager-actions">' +
             '  <button type="button" class="dj-pager-btn aside-prev-btn" aria-label="Trang trước">' +
             '    <i class="bi bi-chevron-left"></i>' +
@@ -127,40 +149,80 @@ document.addEventListener("DOMContentLoaded", function () {
             '    <i class="bi bi-chevron-right"></i>' +
             '  </button>' +
             '</div>';
-        group.appendChild(navBar);
+
+        var mountTarget = group.querySelector('.dj-filter-body-inner') || group;
+        mountTarget.appendChild(navBar);
 
         var indicator = navBar.querySelector('.dj-pager-indicator');
+        var dotBtns = Array.from(navBar.querySelectorAll('.dj-pager-dot'));
         var prevBtn = navBar.querySelector('.aside-prev-btn');
         var nextBtn = navBar.querySelector('.aside-next-btn');
 
-        function renderPage() {
+        function renderPage(direction) {
             var start = (currentPage - 1) * pageSize;
             var end = start + pageSize;
+            var visibleIdx = 0;
 
             items.forEach(function (item, idx) {
-                item.style.display = (idx >= start && idx < end) ? 'flex' : 'none';
+                item.classList.remove('dj-page-enter-next', 'dj-page-enter-prev');
+                item.style.removeProperty('--dj-item-delay');
+
+                if (idx >= start && idx < end) {
+                    item.style.display = 'flex';
+                    if (direction && !prefersReducedMotionGlobal) {
+                        var animClass = direction === 'prev' ? 'dj-page-enter-prev' : 'dj-page-enter-next';
+                        item.style.setProperty('--dj-item-delay', (visibleIdx * 28) + 'ms');
+                        void item.offsetWidth;
+                        item.classList.add(animClass);
+                        (function (el, cls) {
+                            setTimeout(function () {
+                                el.classList.remove(cls);
+                                el.style.removeProperty('--dj-item-delay');
+                            }, 380);
+                        })(item, animClass);
+                    }
+                    visibleIdx++;
+                } else {
+                    item.style.display = 'none';
+                }
             });
 
             indicator.innerText = currentPage + '/' + totalPages;
+            dotBtns.forEach(function (dot) {
+                var dotPage = parseInt(dot.getAttribute('data-page'), 10);
+                var isActive = dotPage === currentPage;
+                dot.classList.toggle('is-active', isActive);
+                dot.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
             prevBtn.disabled = currentPage <= 1;
             nextBtn.disabled = currentPage >= totalPages;
         }
 
+        dotBtns.forEach(function (dot) {
+            dot.addEventListener('click', function () {
+                var targetPage = parseInt(dot.getAttribute('data-page'), 10);
+                if (targetPage === currentPage) return;
+                var dir = targetPage > currentPage ? 'next' : 'prev';
+                currentPage = targetPage;
+                renderPage(dir);
+            });
+        });
+
         prevBtn.addEventListener('click', function () {
             if (currentPage > 1) {
                 currentPage--;
-                renderPage();
+                renderPage('prev');
             }
         });
 
         nextBtn.addEventListener('click', function () {
             if (currentPage < totalPages) {
                 currentPage++;
-                renderPage();
+                renderPage('next');
             }
         });
 
-        renderPage();
+        renderPage(null);
     });
 
     // =========================================================================
@@ -462,7 +524,7 @@ document.addEventListener("DOMContentLoaded", function () {
             if (!previewImg) {
                 previewImg = document.createElement('img');
                 previewImg.id = 'logo-preview-img';
-                previewImg.style.cssText = 'max-height: 88px; margin-top: 10px; border-radius: 8px; border: 1px solid #E2E8F0; padding: 4px; display: block;';
+                previewImg.style.cssText = 'max-height: 88px; margin-top: 10px; border-radius: 8px; border: 1px solid #D8DCE0; padding: 4px; display: block;';
                 logoInput.parentNode.appendChild(previewImg);
             }
             previewImg.src = URL.createObjectURL(file);
@@ -509,4 +571,112 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
+
+    // =========================================================================
+    // 11. PROGRESSIVE MOTION & POLISH (Respects prefers-reduced-motion)
+    // =========================================================================
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 11a. Sticky header scroll elevation
+    var siteHeader = document.querySelector('.dj-header');
+    if (siteHeader) {
+        var syncHeaderScroll = function () {
+            siteHeader.classList.toggle('is-scrolled', window.pageYOffset > 8);
+        };
+        syncHeaderScroll();
+        window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+    }
+
+    // 11b. Scroll-triggered staggered reveal for cards, tables & KPIs
+    if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+        var revealTargets = Array.from(document.querySelectorAll(
+            '.dj-job-card, .dj-company-card, .dj-category-card, .dj-kpi-card, .dj-table-card, .dj-detail-grid > .dj-card, .dj-detail-grid > aside.dj-card'
+        ));
+
+        if (revealTargets.length > 0) {
+            var revealEl = function (el) {
+                if (el.classList.contains('is-revealed')) return;
+                el.classList.add('is-revealed');
+                // Remove reveal helper after transition finishes so hover stays instant (0ms delay)
+                setTimeout(function () {
+                    el.classList.remove('dj-reveal-ready', 'is-revealed');
+                    el.style.removeProperty('--dj-stagger');
+                }, 700);
+            };
+
+            var observer = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        revealEl(entry.target);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.05, rootMargin: '0px 0px -24px 0px' });
+
+            revealTargets.forEach(function (el, idx) {
+                el.style.setProperty('--dj-stagger', (Math.min(idx % 6, 5) * 40) + 'ms');
+                el.classList.add('dj-reveal-ready');
+                observer.observe(el);
+            });
+
+            // Safety fallback: ensure nothing stays hidden if already in/above viewport
+            setTimeout(function () {
+                var vh = window.innerHeight || document.documentElement.clientHeight;
+                revealTargets.forEach(function (el) {
+                    if (!el.classList.contains('dj-reveal-ready')) return;
+                    var rect = el.getBoundingClientRect();
+                    if (rect.top < vh + 80) {
+                        revealEl(el);
+                        observer.unobserve(el);
+                    }
+                });
+            }, 900);
+        }
+    }
+
+    // 11c. KPI number count-up (ease-out cubic over 520ms)
+    if (!prefersReducedMotion) {
+        var kpiEls = document.querySelectorAll('.dj-kpi-value');
+        kpiEls.forEach(function (el) {
+            var raw = (el.textContent || '').trim();
+            if (!/^\d+$/.test(raw)) return;
+            var target = parseInt(raw, 10);
+            if (!target || target <= 0 || target > 1000000) return;
+
+            var duration = 520;
+            var start = null;
+            el.textContent = '0';
+
+            var tick = function (now) {
+                if (start === null) start = now;
+                var progress = Math.min((now - start) / duration, 1);
+                var eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.round(eased * target).toString();
+                if (progress < 1) {
+                    requestAnimationFrame(tick);
+                } else {
+                    el.textContent = raw;
+                }
+            };
+            requestAnimationFrame(tick);
+        });
+    }
+
+    // 11d. Shake feedback on first invalid field when submitting a form
+    if (!prefersReducedMotion) {
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || !form.querySelector) return;
+            setTimeout(function () {
+                var invalidEl = form.querySelector('.dj-input.is-invalid, .dj-dropzone.is-invalid, .is-invalid');
+                if (!invalidEl) return;
+                invalidEl.classList.remove('dj-shake');
+                void invalidEl.offsetWidth;
+                invalidEl.classList.add('dj-shake');
+                setTimeout(function () {
+                    invalidEl.classList.remove('dj-shake');
+                }, 420);
+            }, 10);
+        });
+    }
 });
